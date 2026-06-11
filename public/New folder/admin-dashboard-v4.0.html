@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz LMS — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #0d0f14; --surface: #151820; --card: #1c202c; --border: #272b38;
+      --accent:  #4f8ef7; --accent2: #a78bfa; --green: #34d399;
+      --red:     #f87171; --yellow:  #fbbf24; --text:  #e8eaf0; --muted: #6b7280;
+      --font:    'Syne', sans-serif; --mono: 'DM Mono', monospace;
+    }
+    body { font-family:var(--font); background:var(--bg); color:var(--text); min-height:100vh; display:flex; }
+
+    /* LOGIN */
+    #login-screen { width:100%; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at 30% 40%,#1a1f3a 0%,#0d0f14 60%); }
+    .login-box { width:380px; padding:48px 40px; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 32px 80px rgba(0,0,0,.5); animation:fadeUp .4s ease; }
+    .login-logo { font-size:28px; font-weight:800; color:var(--accent); margin-bottom:4px; }
+    .login-sub  { color:var(--muted); font-size:13px; margin-bottom:36px; }
+    .form-group { margin-bottom:20px; }
+    .form-group label { display:block; font-size:12px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:8px; }
+    .form-group input { width:100%; padding:12px 14px; background:var(--card); border:1px solid var(--border); border-radius:8px; color:var(--text); font-family:var(--font); font-size:14px; outline:none; transition:border-color .2s; }
+    .form-group input:focus { border-color:var(--accent); }
+    .btn-primary { width:100%; padding:13px; background:var(--accent); color:#fff; font-family:var(--font); font-size:15px; font-weight:700; border:none; border-radius:8px; cursor:pointer; transition:opacity .2s; }
+    .btn-primary:hover { opacity:.88; }
+    .login-err { color:var(--red); font-size:13px; margin-top:12px; text-align:center; min-height:20px; }
+
+    /* APP */
+    #app { display:none; width:100%; }
+    .sidebar { width:220px; min-height:100vh; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; overflow-y:auto; }
+    .sidebar-brand { padding:24px 20px 16px; font-size:20px; font-weight:800; color:var(--accent); border-bottom:1px solid var(--border); }
+    .sidebar-brand span { color:var(--muted); font-weight:400; font-size:11px; display:block; margin-top:2px; }
+    .sidebar-nav { padding:12px 10px; flex:1; }
+    .nav-section { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; padding:12px 12px 6px; }
+    .nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:600; color:var(--muted); transition:background .15s,color .15s; margin-bottom:1px; }
+    .nav-item:hover { background:var(--card); color:var(--text); }
+    .nav-item.active { background:rgba(79,142,247,.12); color:var(--accent); }
+    .nav-item svg { width:16px; height:16px; flex-shrink:0; }
+    .sidebar-user { padding:14px 18px; border-top:1px solid var(--border); font-size:13px; }
+    .sidebar-user .u-name { font-weight:700; margin-bottom:2px; }
+    .sidebar-user .u-role { color:var(--muted); font-size:11px; }
+    .btn-logout { margin-top:10px; width:100%; padding:8px; background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:6px; cursor:pointer; font-family:var(--font); font-size:12px; font-weight:600; transition:border-color .2s,color .2s; }
+    .btn-logout:hover { border-color:var(--red); color:var(--red); }
+
+    /* MAIN */
+    .main { margin-left:220px; flex:1; padding:28px 32px; min-height:100vh; }
+    .page { display:none; animation:fadeUp .3s ease; }
+    .page.active { display:block; }
+    .page-header { margin-bottom:24px; display:flex; align-items:flex-end; justify-content:space-between; }
+    .page-header h1 { font-size:24px; font-weight:800; }
+    .page-header p  { color:var(--muted); font-size:13px; margin-top:4px; }
+
+    /* STATS */
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:24px; }
+    .stat-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px 20px; }
+    .stat-card .s-label { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+    .stat-card .s-val   { font-size:28px; font-weight:800; }
+    .stat-card .s-sub   { font-size:11px; color:var(--muted); margin-top:3px; }
+
+    /* CARD */
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:20px; }
+    .card-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .card-header h2 { font-size:14px; font-weight:700; }
+    .card-body { padding:20px; }
+    .card-actions { display:flex; gap:8px; }
+
+    /* TABLE */
+    table { width:100%; border-collapse:collapse; }
+    th { text-align:left; font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; padding:0 12px 10px; white-space:nowrap; }
+    td { padding:11px 12px; font-size:13px; border-top:1px solid var(--border); vertical-align:middle; }
+    tr:hover td { background:rgba(255,255,255,.02); }
+
+    /* FORMS */
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+    .form-row.cols3 { grid-template-columns:1fr 1fr 1fr; }
+    .f-group label { display:block; font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:7px; }
+    .f-group input, .f-group select { width:100%; padding:9px 11px; background:var(--surface); border:1px solid var(--border); border-radius:7px; color:var(--text); font-family:var(--font); font-size:13px; outline:none; transition:border-color .2s; }
+    .f-group input:focus, .f-group select:focus { border-color:var(--accent); }
+    .f-group select option { background:var(--surface); }
+
+    /* BUTTONS */
+    .btn-sm { padding:7px 14px; background:var(--accent); color:#fff; border:none; border-radius:6px; cursor:pointer; font-family:var(--font); font-size:12px; font-weight:700; transition:opacity .2s; white-space:nowrap; }
+    .btn-sm:hover { opacity:.85; }
+    .btn-sm.danger  { background:var(--red); }
+    .btn-sm.warning { background:var(--yellow); color:#111; }
+    .btn-sm.success { background:var(--green); color:#111; }
+    .btn-sm.ghost   { background:transparent; border:1px solid var(--border); color:var(--muted); }
+    .btn-sm.ghost:hover { border-color:var(--accent); color:var(--accent); }
+    .btn-group { display:flex; gap:6px; }
+
+    /* BADGES */
+    .badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .badge.easy      { background:rgba(52,211,153,.15); color:var(--green); }
+    .badge.medium    { background:rgba(251,191,36,.15);  color:var(--yellow); }
+    .badge.hard      { background:rgba(248,113,113,.15); color:var(--red); }
+    .badge.casestudy { background:rgba(167,139,250,.15); color:var(--accent2); }
+    .badge.ADMIN     { background:rgba(79,142,247,.15);  color:var(--accent); }
+    .badge.USER      { background:rgba(52,211,153,.15);  color:var(--green); }
+    .badge.pass      { background:rgba(52,211,153,.15);  color:var(--green); }
+    .badge.fail      { background:rgba(248,113,113,.15); color:var(--red); }
+
+    /* UPLOAD */
+    .upload-zone { border:2px dashed var(--border); border-radius:10px; padding:32px; text-align:center; cursor:pointer; transition:border-color .2s,background .2s; }
+    .upload-zone:hover { border-color:var(--accent); background:rgba(79,142,247,.04); }
+    .upload-zone .uz-icon { font-size:32px; margin-bottom:10px; }
+    .upload-zone p { color:var(--muted); font-size:13px; }
+    #excel-file-input { display:none; }
+
+    /* BACKUP CARDS */
+    .backup-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .backup-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:28px; text-align:center; }
+    .backup-card .b-icon { font-size:40px; margin-bottom:14px; }
+    .backup-card h3 { font-size:16px; font-weight:700; margin-bottom:8px; }
+    .backup-card p  { color:var(--muted); font-size:13px; margin-bottom:20px; line-height:1.5; }
+
+    /* MODAL */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:100; align-items:center; justify-content:center; }
+    .modal-overlay.open { display:flex; }
+    .modal { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px; width:500px; max-width:90vw; animation:fadeUp .25s ease; }
+    .modal h3 { font-size:16px; font-weight:700; margin-bottom:20px; }
+    .modal-footer { display:flex; justify-content:flex-end; gap:10px; margin-top:24px; }
+
+    /* TOAST */
+    #toast { position:fixed; bottom:24px; right:24px; background:var(--card); border:1px solid var(--border); padding:12px 18px; border-radius:10px; font-size:13px; font-weight:600; box-shadow:0 8px 32px rgba(0,0,0,.4); transform:translateY(20px); opacity:0; transition:all .3s; pointer-events:none; z-index:999; max-width:360px; }
+    #toast.show { transform:translateY(0); opacity:1; }
+    #toast.success { border-left:3px solid var(--green); }
+    #toast.error   { border-left:3px solid var(--red); }
+    #toast.info    { border-left:3px solid var(--accent); }
+
+    .loader { display:inline-block; width:14px; height:14px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .6s linear infinite; margin-right:6px; vertical-align:middle; }
+    .empty-state { text-align:center; padding:40px; color:var(--muted); font-size:14px; }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes spin   { to { transform:rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Quiz LMS</div>
+    <div class="login-sub">Admin Control Panel</div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="login-email" placeholder="admin@admin.com"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Sign In</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-brand">Quiz LMS <span>Admin Panel</span></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('users')" id="nav-users">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Users
+      </div>
+      <div class="nav-section">Content</div>
+      <div class="nav-item" onclick="showPage('subjects')" id="nav-subjects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Subjects & Chapters
+      </div>
+      <div class="nav-item" onclick="showPage('quizzes')" id="nav-quizzes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Quizzes
+      </div>
+      <div class="nav-item" onclick="showPage('upload')" id="nav-upload">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg> Upload Questions
+      </div>
+      <div class="nav-section">Management</div>
+      <div class="nav-item" onclick="showPage('access')" id="nav-access">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Access Control
+      </div>
+      <div class="nav-item" onclick="showPage('results')" id="nav-results">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Results
+      </div>
+      <div class="nav-item" onclick="showPage('backup')" id="nav-backup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Backup
+      </div>
+    </nav>
+    <div class="sidebar-user">
+      <div class="u-name" id="user-name">—</div>
+      <div class="u-role">Administrator</div>
+      <button class="btn-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header"><div><h1>Dashboard</h1><p>Overview of your Quiz LMS</p></div></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="s-label">Total Users</div><div class="s-val" id="stat-students">—</div></div>
+        <div class="stat-card"><div class="s-label">Subjects</div><div class="s-val" id="stat-subjects">—</div></div>
+        <div class="stat-card"><div class="s-label">Quizzes</div><div class="s-val" id="stat-quizzes">—</div></div>
+        <div class="stat-card"><div class="s-label">Attempts</div><div class="s-val" id="stat-attempts">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Recent Attempts</h2></div>
+        <div id="dashboard-attempts"><div class="empty-state">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="page" id="page-users">
+      <div class="page-header"><div><h1>Users</h1><p>Manage accounts</p></div></div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><h2>Add New User</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="f-group"><label>Full Name</label><input type="text" id="new-name" placeholder="e.g. Ramesh Kumar"/></div>
+            <div class="f-group"><label>Email</label><input type="email" id="new-email" placeholder="email@company.com"/></div>
+          </div>
+          <div class="form-row">
+            <div class="f-group"><label>Password</label><input type="password" id="new-password" placeholder="Min 6 chars"/></div>
+            <div class="f-group"><label>Role</label>
+              <select id="new-role"><option value="USER">Student (USER)</option><option value="ADMIN">Admin (ADMIN)</option></select>
+            </div>
+          </div>
+          <button class="btn-sm" onclick="addUser()">Add User</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>All Users</h2><button class="btn-sm ghost" onclick="loadUsers()">Refresh</button></div>
+        <div id="users-table"><div class="empty-state">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- SUBJECTS & CHAPTERS -->
+    <div class="page" id="page-subjects">
+      <div class="page-header"><div><h1>Subjects & Chapters</h1><p>Content hierarchy</p></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div>
+          <div class="card">
+            <div class="card-header"><h2>Add Subject</h2></div>
+            <div class="card-body">
+              <div class="f-group" style="margin-bottom:12px"><label>Name</label><input type="text" id="subj-name" placeholder="e.g. Accounts"/></div>
+              <button class="btn-sm" onclick="addSubject()">Add Subject</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Subjects</h2><button class="btn-sm ghost" onclick="loadSubjects()">Refresh</button></div>
+            <div id="subjects-list"><div class="empty-state">Loading...</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-header"><h2>Add Chapter</h2></div>
+            <div class="card-body">
+              <div class="f-group" style="margin-bottom:12px"><label>Subject</label><select id="chap-subject-id"><option value="">— select —</option></select></div>
+              <div class="f-group" style="margin-bottom:12px"><label>Chapter Name</label><input type="text" id="chap-name" placeholder="e.g. Depreciation"/></div>
+              <button class="btn-sm" onclick="addChapter()">Add Chapter</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>Chapters</h2><button class="btn-sm ghost" onclick="loadChapters()">Refresh</button></div>
+            <div id="chapters-list"><div class="empty-state">Loading...</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZZES -->
+    <div class="page" id="page-quizzes">
+      <div class="page-header"><div><h1>Quizzes</h1><p>Manage all quizzes</p></div></div>
+      <div class="card">
+        <div class="card-header"><h2>All Quizzes</h2><button class="btn-sm ghost" onclick="loadQuizzes()">Refresh</button></div>
+        <div id="quizzes-table"><div class="empty-state">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- UPLOAD -->
+    <div class="page" id="page-upload">
+      <div class="page-header"><div><h1>Upload Questions</h1><p>Bulk import via Excel</p></div></div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-body">
+          <div class="upload-zone" onclick="document.getElementById('excel-file-input').click()">
+            <div class="uz-icon">📊</div>
+            <p><strong>Click to choose Excel file</strong></p>
+            <p style="margin-top:6px">Sheet name must be <strong>QuizData</strong> · Supports .xlsx</p>
+          </div>
+          <input type="file" id="excel-file-input" accept=".xlsx,.xls" onchange="handleFileSelect(this)"/>
+          <div id="file-selected" style="display:none;margin-top:14px;padding:12px;background:var(--surface);border-radius:8px;font-size:13px;border:1px solid var(--border)">
+            📎 <strong id="file-name"></strong>
+            <button class="btn-sm" style="margin-left:14px" onclick="uploadExcel()">Upload Now</button>
+            <button class="btn-sm ghost" style="margin-left:8px" onclick="clearFile()">Clear</button>
+          </div>
+          <div id="upload-result" style="margin-top:14px;font-size:13px;line-height:1.6"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Required Excel Columns</h2></div>
+        <div class="card-body">
+          <table>
+            <thead><tr><th>Column</th><th>Required</th><th>Values</th></tr></thead>
+            <tbody>
+              <tr><td><code style="color:var(--accent2)">MainSubject</code></td><td>✅</td><td>e.g. Accounts</td></tr>
+              <tr><td><code style="color:var(--accent2)">Chapter</code></td><td>✅</td><td>e.g. Depreciation</td></tr>
+              <tr><td><code style="color:var(--accent2)">QuizName</code></td><td>✅</td><td>e.g. Basics Quiz</td></tr>
+              <tr><td><code style="color:var(--accent2)">Difficulty</code></td><td>✅</td><td>EASY / MEDIUM / HARD / CASESTUDY</td></tr>
+              <tr><td><code style="color:var(--accent2)">PassPercent</code></td><td>✅</td><td>e.g. 40</td></tr>
+              <tr><td><code style="color:var(--accent2)">TimePerQuestion</code></td><td>✅</td><td>seconds e.g. 60</td></tr>
+              <tr><td><code style="color:var(--accent2)">Question</code></td><td>✅</td><td>MCQ question text</td></tr>
+              <tr><td><code style="color:var(--accent2)">OptionA / B / C / D</code></td><td>✅</td><td>Answer choices</td></tr>
+              <tr><td><code style="color:var(--accent2)">CorrectOption</code></td><td>✅</td><td>A / B / C / D</td></tr>
+              <tr><td><code style="color:var(--accent2)">CaseTitle / CaseText</code></td><td>⬜</td><td>CASESTUDY only</td></tr>
+              <tr><td><code style="color:var(--accent2)">Explanation</code></td><td>⬜</td><td>Answer explanation</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCESS CONTROL -->
+    <div class="page" id="page-access">
+      <div class="page-header"><div><h1>Access Control</h1><p>Chapter access per student</p></div></div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header"><h2>Grant Access</h2></div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="f-group"><label>Student</label><select id="access-user-id"><option value="">— select student —</option></select></div>
+            <div class="f-group"><label>Chapter</label><select id="access-chapter-id"><option value="">— select chapter —</option></select></div>
+          </div>
+          <button class="btn-sm" onclick="grantAccess()">Grant Access</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>Access Records</h2><button class="btn-sm ghost" onclick="loadAccess()">Refresh</button></div>
+        <div id="access-table"><div class="empty-state">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="page" id="page-results">
+      <div class="page-header"><div><h1>Results</h1><p>All student attempts</p></div></div>
+      <div class="card">
+        <div class="card-header"><h2>All Attempts</h2><button class="btn-sm ghost" onclick="loadResults()">Refresh</button></div>
+        <div id="results-table"><div class="empty-state">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- BACKUP -->
+    <div class="page" id="page-backup">
+      <div class="page-header"><div><h1>Backup</h1><p>Download a backup of your quiz data</p></div></div>
+      <div class="backup-grid">
+        <div class="backup-card">
+          <div class="b-icon">📊</div>
+          <h3>Excel Backup</h3>
+          <p>Downloads all questions, options and case studies as an Excel file in the same format used for uploading. You can re-upload this file to restore questions.</p>
+          <button class="btn-sm success" onclick="downloadBackup('excel')">⬇ Download Excel Backup</button>
+          <div id="excel-backup-status" style="margin-top:12px;font-size:12px;color:var(--muted)"></div>
+        </div>
+        <div class="backup-card">
+          <div class="b-icon">🗄️</div>
+          <h3>SQL Database Backup</h3>
+          <p>Runs <code style="color:var(--accent2)">pg_dump</code> and downloads a full SQL backup of your entire <strong>quizzapp</strong> database including all tables and data.</p>
+          <button class="btn-sm success" onclick="downloadBackup('sql')">⬇ Download SQL Backup</button>
+          <div id="sql-backup-status" style="margin-top:12px;font-size:12px;color:var(--muted)"></div>
+          <p style="margin-top:12px;font-size:11px;color:var(--muted)">⚠️ Requires pg_dump in system PATH. Add <code>C:\Program Files\PostgreSQL\18\bin</code> to environment variables if it fails.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- EDIT QUIZ MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h3>✏️ Edit Quiz</h3>
+    <input type="hidden" id="edit-quiz-id"/>
+    <div class="form-row">
+      <div class="f-group"><label>Quiz Name</label><input type="text" id="edit-title"/></div>
+      <div class="f-group"><label>Difficulty</label>
+        <select id="edit-difficulty">
+          <option value="EASY">EASY</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="HARD">HARD</option>
+          <option value="CASESTUDY">CASESTUDY</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="f-group"><label>Pass % </label><input type="number" id="edit-pass" min="1" max="100"/></div>
+      <div class="f-group"><label>Time / Question (sec)</label><input type="number" id="edit-time" min="10"/></div>
+    </div>
+
+    <div style="border-top:1px solid var(--border);margin:16px 0;padding-top:16px">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
+        📂 <strong style="color:var(--text)">Re-upload Questions (optional)</strong> — clears existing questions and replaces with new Excel file.
+      </p>
+      <div class="upload-zone" style="padding:20px" onclick="document.getElementById('reupload-file-input').click()">
+        <p><strong>Click to choose Excel file</strong> (optional)</p>
+        <p style="font-size:11px;margin-top:4px">Leave empty to only update metadata above</p>
+      </div>
+      <input type="file" id="reupload-file-input" accept=".xlsx,.xls" onchange="handleReuploadSelect(this)" style="display:none"/>
+      <div id="reupload-file-name" style="margin-top:8px;font-size:12px;color:var(--green)"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('edit-modal')">Cancel</button>
+      <button class="btn-sm" onclick="saveQuizEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal">
+    <h3>🗑️ Delete Quiz</h3>
+    <input type="hidden" id="delete-quiz-id"/>
+    <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:8px">
+      You are about to permanently delete:
+    </p>
+    <p style="font-size:15px;font-weight:700;color:var(--red);margin-bottom:16px" id="delete-quiz-name"></p>
+    <p style="font-size:13px;color:var(--muted);line-height:1.6">
+      This will delete the quiz, <strong style="color:var(--text)">all its questions, options and case studies</strong>. This action cannot be undone.
+    </p>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal('delete-modal')">Cancel</button>
+      <button class="btn-sm danger" onclick="confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = 'const API = 'http://192.168.1.6:5000/api';';
+let token = localStorage.getItem('quiz_token') || null;
+let currentUser = null;
+let reuploadFile = null;
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  setTimeout(() => { el.className = ''; }, 3500);
+}
+
+// ── API HELPER ─────────────────────────────────────────────────────────────
+async function api(method, path, body = null, isForm = false) {
+  const opts = { method, headers: { 'Authorization': `Bearer ${token}` } };
+  if (body && !isForm) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  else if (isForm) { opts.body = body; }
+  const res  = await fetch(API + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ── AUTH ───────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-err');
+  errEl.textContent = '';
+  if (!email || !pass) { errEl.textContent = 'Please enter email and password.'; return; }
+  try {
+    const res  = await fetch(`${API}/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, password: pass }) });
+    const data = await res.json();
+    if (!data.token) { errEl.textContent = data.error || 'Login failed.'; return; }
+    if (data.user.role !== 'ADMIN') { errEl.textContent = 'Access denied. Admin only.'; return; }
+    token = data.token; currentUser = data.user;
+    localStorage.setItem('quiz_token', token);
+    bootApp();
+  } catch { errEl.textContent = 'Could not connect. Is server running on port 5000?'; }
+}
+
+function doLogout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('quiz_token');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+async function bootApp() {
+  try { const me = await api('GET', '/auth/me'); currentUser = me.user; } catch { doLogout(); return; }
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('user-name').textContent = currentUser.name;
+  showPage('dashboard');
+}
+
+if (token) bootApp();
+
+// ── NAV ────────────────────────────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  ({ dashboard: loadDashboard, users: loadUsers,
+     subjects: () => { loadSubjects(); loadChapters(); populateSubjectDropdown(); },
+     quizzes: loadQuizzes, access: () => { loadAccess(); populateAccessDropdowns(); },
+     results: loadResults })[page]?.();
+}
+
+// ── MODAL ──────────────────────────────────────────────────────────────────
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); reuploadFile = null; document.getElementById('reupload-file-name').textContent = ''; }
+
+// ── DASHBOARD ──────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const [u, s, q, a] = await Promise.all([
+      api('GET','/auth/users'), api('GET','/subjects'),
+      api('GET','/quizzes'),    api('GET','/attempt/admin/all')
+    ]);
+    document.getElementById('stat-students').textContent = u.users.length;
+    document.getElementById('stat-subjects').textContent = s.subjects.length;
+    document.getElementById('stat-quizzes').textContent  = q.quizzes.length;
+    document.getElementById('stat-attempts').textContent = a.attempts.length;
+    const recent = a.attempts.slice(0,8);
+    document.getElementById('dashboard-attempts').innerHTML = recent.length ? `
+      <table><thead><tr><th>Student</th><th>Quiz</th><th>Subject › Chapter</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+      <tbody>${recent.map(a=>`<tr>
+        <td>${a.student_name}<br/><span style="color:var(--muted);font-size:11px">${a.email}</span></td>
+        <td>${a.quiz_title} <span class="badge ${a.difficulty.toLowerCase()}">${a.difficulty}</span></td>
+        <td style="color:var(--muted)">${a.subject_name} › ${a.chapter_name}</td>
+        <td style="font-family:var(--mono)">${a.marks_obtained}/${a.total_marks} <strong>(${a.score_percent}%)</strong></td>
+        <td><span class="badge ${a.score_percent>=40?'pass':'fail'}">${a.score_percent>=40?'Pass':'Fail'}</span></td>
+        <td style="color:var(--muted);font-size:11px">${new Date(a.submitted_at).toLocaleDateString()}</td>
+      </tr>`).join('')}</tbody></table>` : '<div class="empty-state">No attempts yet.</div>';
+  } catch { document.getElementById('dashboard-attempts').innerHTML = '<div class="empty-state">Could not load data.</div>'; }
+}
+
+// ── USERS ──────────────────────────────────────────────────────────────────
+async function loadUsers() {
+  try {
+    const data = await api('GET','/auth/users');
+    document.getElementById('users-table').innerHTML = data.users.length ? `
+      <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Registered</th></tr></thead>
+      <tbody>${data.users.map(u=>`<tr>
+        <td style="color:var(--muted);font-family:var(--mono)">#${u.id}</td>
+        <td>${u.name}</td><td style="color:var(--muted)">${u.email}</td>
+        <td><span class="badge ${u.role}">${u.role}</span></td>
+        <td style="color:var(--muted);font-size:11px">${new Date(u.created_at).toLocaleDateString()}</td>
+      </tr>`).join('')}</tbody></table>` : '<div class="empty-state">No users.</div>';
+  } catch { toast('Failed to load users.','error'); }
+}
+
+async function addUser() {
+  const name=document.getElementById('new-name').value.trim(), email=document.getElementById('new-email').value.trim(),
+        password=document.getElementById('new-password').value, role=document.getElementById('new-role').value;
+  if (!name||!email||!password) { toast('Fill all fields.','error'); return; }
+  try {
+    await api('POST','/auth/admin-create',{name,email,password,role});
+    toast(`User ${name} registered!`);
+    ['new-name','new-email','new-password'].forEach(id=>document.getElementById(id).value='');
+    loadUsers();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── SUBJECTS ───────────────────────────────────────────────────────────────
+async function loadSubjects() {
+  try {
+    const data = await api('GET','/subjects');
+    document.getElementById('subjects-list').innerHTML = data.subjects.length ? `
+      <table><thead><tr><th>ID</th><th>Name</th></tr></thead>
+      <tbody>${data.subjects.map(s=>`<tr><td style="color:var(--muted);font-family:var(--mono)">#${s.id}</td><td>${s.name}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty-state">No subjects.</div>';
+  } catch { toast('Failed to load subjects.','error'); }
+}
+
+async function addSubject() {
+  const name=document.getElementById('subj-name').value.trim();
+  if (!name) { toast('Enter a name.','error'); return; }
+  try { await api('POST','/subjects',{name}); toast('Subject added!'); document.getElementById('subj-name').value=''; loadSubjects(); populateSubjectDropdown(); }
+  catch(e) { toast(e.message,'error'); }
+}
+
+// ── CHAPTERS ───────────────────────────────────────────────────────────────
+async function loadChapters() {
+  try {
+    const data = await api('GET','/chapters');
+    document.getElementById('chapters-list').innerHTML = data.chapters.length ? `
+      <table><thead><tr><th>ID</th><th>Subject</th><th>Chapter</th></tr></thead>
+      <tbody>${data.chapters.map(c=>`<tr>
+        <td style="color:var(--muted);font-family:var(--mono)">#${c.id}</td>
+        <td style="color:var(--muted)">${c.subject_name}</td><td>${c.name}</td>
+      </tr>`).join('')}</tbody></table>` : '<div class="empty-state">No chapters.</div>';
+  } catch { toast('Failed to load chapters.','error'); }
+}
+
+async function addChapter() {
+  const subject_id=document.getElementById('chap-subject-id').value, name=document.getElementById('chap-name').value.trim();
+  if (!subject_id||!name) { toast('Select subject and enter name.','error'); return; }
+  try { await api('POST','/chapters',{subject_id:parseInt(subject_id),name}); toast('Chapter added!'); document.getElementById('chap-name').value=''; loadChapters(); }
+  catch(e) { toast(e.message,'error'); }
+}
+
+async function populateSubjectDropdown() {
+  try {
+    const data = await api('GET','/subjects');
+    document.getElementById('chap-subject-id').innerHTML = '<option value="">— select —</option>' +
+      data.subjects.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
+  } catch {}
+}
+
+// ── QUIZZES ────────────────────────────────────────────────────────────────
+async function loadQuizzes() {
+  try {
+    const data = await api('GET','/quizzes');
+    document.getElementById('quizzes-table').innerHTML = data.quizzes.length ? `
+      <table><thead><tr><th>ID</th><th>Subject</th><th>Chapter</th><th>Quiz</th><th>Difficulty</th><th>Questions</th><th>Pass%</th><th>Time/Q</th><th>Actions</th></tr></thead>
+      <tbody>${data.quizzes.map(q=>`<tr>
+        <td style="color:var(--muted);font-family:var(--mono)">#${q.id}</td>
+        <td style="color:var(--muted)">${q.subject_name}</td>
+        <td style="color:var(--muted)">${q.chapter_name}</td>
+        <td><strong>${q.title}</strong></td>
+        <td><span class="badge ${q.difficulty.toLowerCase()}">${q.difficulty}</span></td>
+        <td style="font-family:var(--mono)">${q.total_questions}</td>
+        <td style="font-family:var(--mono)">${q.pass_percent}%</td>
+        <td style="font-family:var(--mono)">${q.time_per_question}s</td>
+        <td>
+          <div class="btn-group">
+            <button class="btn-sm ghost" onclick='openEditModal(${JSON.stringify(q)})'>✏️ Edit</button>
+            <button class="btn-sm danger" onclick='openDeleteModal(${q.id},"${q.title.replace(/"/g,"&quot;")}"}')'>🗑️ Delete</button>
+          </div>
+        </td>
+      </tr>`).join('')}</tbody></table>`
+      : '<div class="empty-state">No quizzes yet. Upload an Excel file to create quizzes.</div>';
+  } catch(e) { toast('Failed to load quizzes.','error'); }
+}
+
+// ── EDIT QUIZ ──────────────────────────────────────────────────────────────
+function openEditModal(quiz) {
+  document.getElementById('edit-quiz-id').value    = quiz.id;
+  document.getElementById('edit-title').value      = quiz.title;
+  document.getElementById('edit-difficulty').value = quiz.difficulty;
+  document.getElementById('edit-pass').value       = quiz.pass_percent;
+  document.getElementById('edit-time').value       = quiz.time_per_question;
+  reuploadFile = null;
+  document.getElementById('reupload-file-name').textContent = '';
+  openModal('edit-modal');
+}
+
+function handleReuploadSelect(input) {
+  reuploadFile = input.files[0];
+  document.getElementById('reupload-file-name').textContent = reuploadFile ? `✅ ${reuploadFile.name} selected` : '';
+}
+
+async function saveQuizEdit() {
+  const id         = document.getElementById('edit-quiz-id').value;
+  const title      = document.getElementById('edit-title').value.trim();
+  const difficulty_level = document.getElementById('edit-difficulty').value;
+  const pass_percent     = document.getElementById('edit-pass').value;
+  const time_per_question= document.getElementById('edit-time').value;
+
+  try {
+    // Step 1: update metadata
+    await api('PATCH', `/quizzes/${id}`, { title, difficulty_level, pass_percent: Number(pass_percent), time_per_question: Number(time_per_question) });
+    toast('Quiz metadata updated!');
+
+    // Step 2: if re-upload file selected — clear questions then upload
+    if (reuploadFile) {
+      toast('Clearing old questions...', 'info');
+      await api('DELETE', `/quizzes/${id}/questions`);
+
+      const fd = new FormData();
+      fd.append('file', reuploadFile);
+      const uploadRes = await api('POST', '/upload/questions', fd, true);
+      toast(`Re-upload done: ${uploadRes.questionsInserted} questions inserted.`);
+    }
+
+    closeModal('edit-modal');
+    loadQuizzes();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ── DELETE QUIZ ────────────────────────────────────────────────────────────
+function openDeleteModal(id, name) {
+  document.getElementById('delete-quiz-id').value   = id;
+  document.getElementById('delete-quiz-name').textContent = name;
+  openModal('delete-modal');
+}
+
+async function confirmDelete() {
+  const id = document.getElementById('delete-quiz-id').value;
+  try {
+    const data = await api('DELETE', `/quizzes/${id}`);
+    toast(data.message);
+    closeModal('delete-modal');
+    loadQuizzes();
+  } catch(e) { toast(e.message, 'error'); }
+}
+
+// ── UPLOAD ─────────────────────────────────────────────────────────────────
+let selectedFile = null;
+function handleFileSelect(input) {
+  selectedFile = input.files[0];
+  if (!selectedFile) return;
+  document.getElementById('file-name').textContent = selectedFile.name;
+  document.getElementById('file-selected').style.display = 'block';
+  document.getElementById('upload-result').textContent = '';
+}
+function clearFile() {
+  selectedFile = null;
+  document.getElementById('excel-file-input').value = '';
+  document.getElementById('file-selected').style.display = 'none';
+}
+async function uploadExcel() {
+  if (!selectedFile) return;
+  const fd = new FormData(); fd.append('file', selectedFile);
+  const r = document.getElementById('upload-result');
+  r.innerHTML = '<span class="loader"></span> Uploading...';
+  try {
+    const data = await api('POST', '/upload/questions', fd, true);
+    r.innerHTML = `<span style="color:var(--green)">✅ ${data.message} — ${data.questionsInserted} inserted, ${data.duplicatesSkipped} skipped.</span>`;
+    if (data.rowErrors?.length) r.innerHTML += `<br/><span style="color:var(--yellow)">⚠️ ${data.rowErrors.join(' | ')}</span>`;
+    toast('Upload complete!'); clearFile();
+  } catch(e) { r.innerHTML = `<span style="color:var(--red)">❌ ${e.message}</span>`; toast(e.message,'error'); }
+}
+
+// ── ACCESS CONTROL ─────────────────────────────────────────────────────────
+async function populateAccessDropdowns() {
+  try {
+    const [u, c] = await Promise.all([api('GET','/auth/users'), api('GET','/chapters')]);
+    const students = u.users.filter(x=>x.role==='USER');
+    document.getElementById('access-user-id').innerHTML = '<option value="">— select student —</option>' +
+      students.map(u=>`<option value="${u.id}">${u.name} (${u.email})</option>`).join('');
+    document.getElementById('access-chapter-id').innerHTML = '<option value="">— select chapter —</option>' +
+      c.chapters.map(ch=>`<option value="${ch.id}">${ch.subject_name} › ${ch.name}</option>`).join('');
+  } catch {}
+}
+
+async function grantAccess() {
+  const user_id=document.getElementById('access-user-id').value, chapter_id=document.getElementById('access-chapter-id').value;
+  if (!user_id||!chapter_id) { toast('Select student and chapter.','error'); return; }
+  try { await api('POST','/access/grant',{user_id:parseInt(user_id),chapter_id:parseInt(chapter_id)}); toast('Access granted!'); loadAccess(); }
+  catch(e) { toast(e.message,'error'); }
+}
+
+async function revokeAccess(user_id,chapter_id) {
+  if (!confirm('Revoke this access?')) return;
+  try { await api('DELETE','/access/revoke',{user_id,chapter_id}); toast('Access revoked.'); loadAccess(); }
+  catch(e) { toast(e.message,'error'); }
+}
+
+async function loadAccess() {
+  try {
+    const data = await api('GET','/access/all');
+    document.getElementById('access-table').innerHTML = data.access.length ? `
+      <table><thead><tr><th>Student</th><th>Email</th><th>Subject</th><th>Chapter</th><th>Action</th></tr></thead>
+      <tbody>${data.access.map(a=>`<tr>
+        <td>${a.user_name}</td><td style="color:var(--muted)">${a.email}</td>
+        <td style="color:var(--muted)">${a.subject_name}</td><td>${a.chapter_name}</td>
+        <td><button class="btn-sm danger" onclick="revokeAccess(${a.user_id},${a.chapter_id})">Revoke</button></td>
+      </tr>`).join('')}</tbody></table>` : '<div class="empty-state">No access records.</div>';
+  } catch { toast('Failed to load access.','error'); }
+}
+
+// ── RESULTS ────────────────────────────────────────────────────────────────
+async function loadResults() {
+  try {
+    const data = await api('GET','/attempt/admin/all');
+    document.getElementById('results-table').innerHTML = data.attempts.length ? `
+      <table><thead><tr><th>Student</th><th>Quiz</th><th>Subject › Chapter</th><th>Attempt</th><th>Score</th><th>Result</th><th>Date</th></tr></thead>
+      <tbody>${data.attempts.map(a=>`<tr>
+        <td>${a.student_name}<br/><span style="color:var(--muted);font-size:11px">${a.email}</span></td>
+        <td>${a.quiz_title}<br/><span class="badge ${a.difficulty.toLowerCase()}">${a.difficulty}</span></td>
+        <td style="color:var(--muted)">${a.subject_name} › ${a.chapter_name}</td>
+        <td style="font-family:var(--mono);color:var(--muted)">#${a.attempt_number}</td>
+        <td style="font-family:var(--mono)">${a.marks_obtained}/${a.total_marks} <strong>(${a.score_percent}%)</strong></td>
+        <td><span class="badge ${a.score_percent>=40?'pass':'fail'}">${a.score_percent>=40?'Pass':'Fail'}</span></td>
+        <td style="color:var(--muted);font-size:11px">${new Date(a.submitted_at).toLocaleString()}</td>
+      </tr>`).join('')}</tbody></table>` : '<div class="empty-state">No attempts yet.</div>';
+  } catch { toast('Failed to load results.','error'); }
+}
+
+// ── BACKUP ─────────────────────────────────────────────────────────────────
+async function downloadBackup(type) {
+  const statusEl = document.getElementById(`${type}-backup-status`);
+  statusEl.innerHTML = '<span class="loader"></span> Preparing download...';
+  try {
+    const res = await fetch(`${API}/backup/${type}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Backup failed.');
+    }
+    // Trigger file download
+    const blob     = await res.blob();
+    const url      = window.URL.createObjectURL(blob);
+    const a        = document.createElement('a');
+    const filename = res.headers.get('content-disposition')?.split('filename=')[1]?.replace(/"/g,'')
+                     || `QuizLMS_Backup_${new Date().toISOString().slice(0,10)}.${type==='sql'?'sql':'xlsx'}`;
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    statusEl.innerHTML = `<span style="color:var(--green)">✅ Downloaded: ${filename}</span>`;
+    toast('Backup downloaded!');
+  } catch(e) {
+    statusEl.innerHTML = `<span style="color:var(--red)">❌ ${e.message}</span>`;
+    toast(e.message, 'error');
+  }
+}
+</script>
+</body>
+</html>

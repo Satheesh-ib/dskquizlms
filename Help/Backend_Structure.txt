@@ -1,0 +1,111 @@
+quiz-lms/
+│
+├── server.js
+├── package.json
+├── .env
+│
+├── config/
+│   └── db.js
+│
+├── middleware/
+│   ├── authMiddleware.js
+│   └── roleMiddleware.js
+│
+├── models/
+│   ├── userModel.js
+│   ├── subjectModel.js
+│   ├── chapterModel.js
+│   ├── quizModel.js
+│   ├── attemptModel.js
+│   └── accessModel.js
+│
+├── controllers/
+│   ├── authController.js
+│   ├── subjectController.js
+│   ├── quizController.js
+│   ├── attemptController.js
+│   └── accessController.js
+│
+├── routes/
+│   ├── authRoutes.js
+│   ├── subjectRoutes.js
+│   ├── quizRoutes.js
+│   ├── attemptRoutes.js
+│   └── accessRoutes.js
+│
+└── utils/
+    └── passwordUtils.js
+
+
+
+
+
+
+
+
+
+
+quiz-lms/
+│
+├── server.js
+├── package.json
+├── .env
+│
+├── config/
+│   └── db.js
+│
+├── middleware/
+│   ├── authMiddleware.js
+│   └── roleMiddleware.js
+│
+├── routes/
+│   ├── authRoutes.js
+│   ├── subjectRoutes.js
+│   ├── chapterRoutes.js
+│   ├── quizRoutes.js
+│   ├── attemptRoutes.js
+│   └── accessRoutes.js
+│
+└── controllers/
+    ├── authController.js
+    ├── subjectController.js
+    ├── chapterController.js
+    ├── quizController.js
+    ├── attemptController.js
+    └── accessController.js
+
+
+
+http://localhost:5000/api/auth/register
+content type -applicationjson
+in Body Select json aand give the following:
+{
+  "username": "admin",
+  "password": "admin123",
+  "role": "ADMIN"
+}
+
+The result:
+{
+  "id": 1,
+  "username": "admin",
+  "password": "$2b$10$GNZLsba2RD0REMvx1KOyFOcS8OoN2sN/PvylEwkNne.Mcd2e2GA42",
+  "role": "ADMIN",
+  "created_at": "2026-03-03T13:15:48.493Z"
+}
+
+
+
+
+1️⃣Update total questions automatically
+Prevent Duplicate question upload
+Add Excel Validation before upload
+Build quiz attempt + scroring engine
+
+
+1️⃣ User Registration & Login (JWT based)
+2️⃣ User taking quiz
+3️⃣ Result calculation (pass/fail logic)
+4️⃣ Chapter-wise access control
+5️⃣ Admin dashboard page
+6️⃣ Review screen (without saving answers permanently)
