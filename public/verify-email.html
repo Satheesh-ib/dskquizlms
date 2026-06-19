@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Email — JobConnect</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f4ff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.10);
+      max-width: 480px;
+      width: 100%;
+      padding: 48px 40px 40px;
+      text-align: center;
+    }
+    .icon { font-size: 56px; line-height: 1; margin-bottom: 20px; }
+    h1 { font-size: 1.5rem; font-weight: 700; color: #1a1a2e; margin-bottom: 12px; }
+    p  { color: #555; line-height: 1.6; margin-bottom: 8px; }
+    .btn {
+      display: inline-block;
+      margin-top: 28px;
+      padding: 13px 32px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary   { background: #1a56db; color: #fff; }
+    .btn-secondary { background: #f0f4ff; color: #1a56db; border: 1.5px solid #1a56db; }
+    .btn:hover     { opacity: .88; }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid #e0e7ff;
+      border-top-color: #1a56db;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* resend form */
+    .resend-form { margin-top: 20px; }
+    .resend-form input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid #d1d5db;
+      border-radius: 8px; font-size: 14px; outline: none;
+    }
+    .resend-form input:focus { border-color: #1a56db; }
+    .resend-msg { font-size: 13px; margin-top: 10px; color: #16a34a; }
+    .resend-err { font-size: 13px; margin-top: 10px; color: #dc2626; }
+    #state-loading, #state-success, #state-expired, #state-error { display: none; }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- Loading -->
+  <div id="state-loading">
+    <div class="spinner"></div>
+    <h1>Verifying your email…</h1>
+    <p>Please wait a moment.</p>
+  </div>
+
+  <!-- Success -->
+  <div id="state-success">
+    <div class="icon">✅</div>
+    <h1>Email Verified!</h1>
+    <p>Your email address has been confirmed. You can now log in to your account.</p>
+    <a id="login-link" href="#" class="btn btn-primary">Go to Login</a>
+  </div>
+
+  <!-- Expired -->
+  <div id="state-expired">
+    <div class="icon">⏰</div>
+    <h1>Link Expired</h1>
+    <p>Your verification link has expired (links are valid for 24 hours).</p>
+    <p style="margin-top:8px">Enter your email address below and we'll send a fresh link.</p>
+    <div class="resend-form">
+      <input type="email" id="resend-email-expired" placeholder="your@email.com" />
+      <button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="resend('expired')">
+        Resend Verification Email
+      </button>
+      <p class="resend-msg" id="resend-ok-expired" style="display:none"></p>
+      <p class="resend-err" id="resend-fail-expired" style="display:none"></p>
+    </div>
+  </div>
+
+  <!-- Already verified / generic success for re-visit -->
+  <div id="state-already">
+    <div class="icon">👍</div>
+    <h1>Already Verified</h1>
+    <p>This email address is already verified. You can log in now.</p>
+    <a id="login-link2" href="#" class="btn btn-primary">Go to Login</a>
+  </div>
+
+  <!-- Error -->
+  <div id="state-error">
+    <div class="icon">❌</div>
+    <h1>Verification Failed</h1>
+    <p id="error-detail">The verification link is invalid or has already been used.</p>
+    <p style="margin-top:8px">Need a new link? Enter your email below.</p>
+    <div class="resend-form">
+      <input type="email" id="resend-email-error" placeholder="your@email.com" />
+      <button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="resend('error')">
+        Resend Verification Email
+      </button>
+      <p class="resend-msg" id="resend-ok-error" style="display:none"></p>
+      <p class="resend-err" id="resend-fail-error" style="display:none"></p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(async () => {
+  // Detect portal type from referrer / query param
+  function loginHref() {
+    const p = new URLSearchParams(location.search);
+    const portal = p.get('portal');
+    if (portal === 'employer') return '/employer-portal.html';
+    if (portal === 'admin')    return '/admin-dashboard-v4.html';
+    return '/knowledge-portal-v2.html';
+  }
+
+  document.getElementById('login-link').href  = loginHref();
+  document.getElementById('login-link2').href = loginHref();
+
+  function show(id) {
+    ['state-loading','state-success','state-expired','state-already','state-error']
+      .forEach(s => document.getElementById(s).style.display = s === id ? 'block' : 'none');
+  }
+
+  const params = new URLSearchParams(location.search);
+  const token  = params.get('token');
+
+  if (!token) { show('state-error'); return; }
+
+  show('state-loading');
+
+  try {
+    const r    = await fetch(`/api/auth/verify-email/${encodeURIComponent(token)}`);
+    const data = await r.json();
+
+    if (r.ok) {
+      // 200 — check if "already verified" vs fresh
+      if (data.message && data.message.toLowerCase().includes('already')) {
+        show('state-already');
+      } else {
+        show('state-success');
+      }
+    } else if (r.status === 400 && data.expired) {
+      // Pre-fill email if server sent it back
+      if (data.email) document.getElementById('resend-email-expired').value = data.email;
+      show('state-expired');
+    } else {
+      document.getElementById('error-detail').textContent = data.error || 'Verification failed.';
+      show('state-error');
+    }
+  } catch (e) {
+    document.getElementById('error-detail').textContent = 'Network error. Please try again.';
+    show('state-error');
+  }
+})();
+
+async function resend(suffix) {
+  const emailEl = document.getElementById(`resend-email-${suffix}`);
+  const okEl    = document.getElementById(`resend-ok-${suffix}`);
+  const failEl  = document.getElementById(`resend-fail-${suffix}`);
+  const email   = emailEl.value.trim();
+
+  okEl.style.display   = 'none';
+  failEl.style.display = 'none';
+
+  if (!email || !email.includes('@')) {
+    failEl.textContent    = 'Please enter a valid email address.';
+    failEl.style.display  = 'block';
+    return;
+  }
+
+  try {
+    const r    = await fetch('/api/auth/resend-verification', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ email }),
+    });
+    const data = await r.json();
+    okEl.textContent   = data.message || 'Verification email sent!';
+    okEl.style.display = 'block';
+  } catch {
+    failEl.textContent   = 'Failed to send. Please try again.';
+    failEl.style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>

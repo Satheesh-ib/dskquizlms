@@ -60,6 +60,22 @@
     .btn-primary:active { transform: scale(.98); }
     .login-err { color: var(--red); font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
 
+    /* ── OAUTH SOCIAL BUTTONS ── */
+    .oauth-btns { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+    .oauth-btn { display:flex; align-items:center; justify-content:center; gap:10px;
+      width:100%; padding:11px 16px; border:1.5px solid var(--border); border-radius:10px;
+      font-family:var(--font); font-size:14px; font-weight:600; cursor:pointer;
+      transition:box-shadow .18s, transform .1s; background:var(--surface); color:var(--text); }
+    .oauth-btn:hover { box-shadow:0 2px 10px rgba(0,0,0,.12); transform:translateY(-1px); }
+    .oauth-btn:active { transform:scale(.98); }
+    .oauth-btn.google { border-color:#dadce0; }
+    .oauth-btn.linkedin { background:#0A66C2; color:#fff; border-color:#0A66C2; }
+    .oauth-btn.linkedin:hover { background:#004182; border-color:#004182; }
+    .oauth-btn:disabled { opacity:.6; cursor:not-allowed; transform:none; }
+    .oauth-divider { display:flex; align-items:center; gap:12px; margin:16px 0; }
+    .oauth-divider::before,.oauth-divider::after { content:''; flex:1; height:1px; background:var(--border); }
+    .oauth-divider span { font-size:12px; color:var(--muted); white-space:nowrap; }
+
     /* ── TOP NAV ── */
     .topnav { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.92);
       backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 0 32px;
@@ -262,10 +278,269 @@
     #toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: #fff;
       padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
       box-shadow: 0 8px 32px rgba(0,0,0,.2); transform: translateY(20px); opacity: 0;
-      transition: all .3s; pointer-events: none; z-index: 999; max-width: 340px; }
+      transition: all .3s; pointer-events: none; z-index: 9999; max-width: 340px; }
     #toast.show { transform: translateY(0); opacity: 1; }
     #toast.error { background: var(--red); }
     #toast.success { background: var(--green); }
+    #toast.info { background: var(--accent); }
+
+    /* ── PROFILE TAB ── */
+    .profile-completeness { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: center; gap: 20px; }
+    .completeness-ring { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+    .completeness-ring svg { transform: rotate(-90deg); }
+    .completeness-ring .ring-bg  { fill: none; stroke: var(--border); stroke-width: 6; }
+    .completeness-ring .ring-fill{ fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset .6s ease; }
+    .completeness-ring .ring-pct { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--accent); }
+    .completeness-text h4 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .completeness-text p  { font-size: 13px; color: var(--muted); }
+
+    .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 20px; overflow: hidden; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .section-head h3 { font-family: var(--serif); font-size: 16px; font-weight: 600; }
+    .section-body { padding: 20px; }
+    .btn-sm-outline { padding: 7px 14px; border: 1.5px solid var(--accent); border-radius: 8px; background: transparent; color: var(--accent); font-family: var(--font); font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
+    .btn-sm-outline:hover { background: var(--accent); color: #fff; }
+    .btn-sm-ghost  { padding: 6px 12px; border: 1px solid var(--border2); border-radius: 7px; background: transparent; color: var(--muted); font-family: var(--font); font-size: 12px; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s; }
+    .btn-sm-ghost:hover  { border-color: var(--text); color: var(--text); }
+    .btn-sm-danger { padding: 6px 12px; border: 1px solid var(--red); border-radius: 7px; background: transparent; color: var(--red); font-family: var(--font); font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    /* skills */
+    .skill-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+    .skill-chip { display: flex; align-items: center; gap: 8px; background: var(--accent-l); border: 1.5px solid #c7d9ff; border-radius: 20px; padding: 6px 12px; font-size: 12px; font-weight: 600; color: var(--accent); }
+    .skill-chip .chip-remove { cursor: pointer; font-size: 14px; color: var(--muted); line-height: 1; }
+    .skill-chip .chip-remove:hover { color: var(--red); }
+    .prof-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin-left: 4px; }
+    .prof-badge.beginner    { background: #f3f4f6; color: var(--muted); }
+    .prof-badge.intermediate{ background: var(--yellow-l); color: var(--yellow); }
+    .prof-badge.expert      { background: var(--green-l); color: var(--green); }
+
+    /* education / experience cards */
+    .edu-card, .exp-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .edu-card:last-child, .exp-card:last-child { margin-bottom: 0; }
+    /* Certification card */
+    .cert-card { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .cert-card:last-child { margin-bottom: 0; }
+    .cert-icon { width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg,#fbbf24,#f59e0b); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+    .cert-main { flex: 1; min-width: 0; }
+    .cert-main h4 { font-size: 14px; font-weight: 700; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cert-main .cert-issuer { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .cert-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 5px; }
+    .cert-badge { display: inline-flex; align-items: center; background: rgba(251,191,36,.15); border: 1px solid #fbbf24; color: #92400e; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+    .cert-date { font-size: 11px; color: var(--muted); }
+    .cert-id   { font-size: 11px; color: var(--muted2); font-family: monospace; }
+    .cert-link { font-size: 11px; font-weight: 700; color: var(--accent); text-decoration: none; }
+    .cert-link:hover { text-decoration: underline; }
+    .cert-expired { color: var(--red); font-size: 11px; font-weight: 700; }
+    .edu-main h4, .exp-main h4 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+    .edu-main p,  .exp-main p  { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+    .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    /* resume upload */
+    .upload-zone { border: 2px dashed var(--border2); border-radius: 12px; padding: 32px; text-align: center; cursor: pointer; transition: border-color .2s, background .2s; position: relative; }
+    .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: var(--accent-l); }
+    .upload-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-zone .uz-icon { font-size: 32px; margin-bottom: 10px; }
+    .upload-zone p { font-size: 13px; color: var(--muted); }
+    .resume-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--bg); border-radius: 10px; margin-bottom: 8px; }
+    .resume-item .ri-name { font-size: 13px; font-weight: 600; }
+    .resume-item .ri-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .parse-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; }
+    .parse-badge.pending   { background: var(--yellow-l); color: var(--yellow); }
+    .parse-badge.completed { background: var(--green-l);  color: var(--green);  }
+    .parse-badge.failed    { background: var(--red-l);    color: var(--red);    }
+
+    /* form grid */
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .f-group select, .f-group textarea {
+      width: 100%; padding: 11px 14px; background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 10px; color: var(--text); font-family: var(--font); font-size: 14px;
+      outline: none; transition: border-color .2s; }
+    .f-group select:focus, .f-group textarea:focus { border-color: var(--accent); }
+    .f-group textarea { resize: vertical; min-height: 80px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--border); margin-top: 8px; }
+    .toggle-row label { font-size: 13px; font-weight: 600; }
+    input[type=checkbox].toggle { width: 36px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+
+    /* modal overlay */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 1000; align-items: center; justify-content: center; animation: fadeUp .2s ease; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: var(--surface); border-radius: 18px; width: min(540px,95vw); max-height: 85vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,.25); }
+    .modal-box.wide { width: min(720px,95vw); }
+    .modal-hd { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--border); }
+    .modal-hd h2 { font-family: var(--serif); font-size: 18px; font-weight: 700; }
+    .modal-close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+    .modal-bd { padding: 24px; }
+    .modal-ft { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border); }
+    .btn-cancel { padding: 10px 20px; border: 1.5px solid var(--border2); border-radius: 9px; background: transparent; font-family: var(--font); font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .btn-submit { padding: 10px 24px; background: var(--accent); color: #fff; border: none; border-radius: 9px; font-family: var(--font); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-submit:hover { opacity: .88; }
+
+    /* ── SKILL ASSESSMENT CARDS ── */
+    .assess-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; position: relative; transition: box-shadow .2s; }
+    .assess-card:hover { box-shadow: 0 4px 24px rgba(37,99,235,.1); }
+    .assess-card.locked { opacity: .72; }
+    .assess-card .lock-ribbon { position: absolute; top: 14px; right: 14px; background: var(--yellow-l); color: var(--yellow); font-size: 10px; font-weight: 700; padding: 2px 9px; border-radius: 20px; }
+    .assess-card .prev-score { font-size: 11px; color: var(--muted); }
+    .assess-card .prev-score strong { color: var(--accent); font-size: 13px; }
+    .assess-card .skill-tag { display: inline-block; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; font-size: 10px; padding: 2px 8px; color: var(--muted); margin: 0 3px 3px 0; }
+    .assess-start-btn { padding: 8px 20px; background: var(--accent); color: #fff; border: none; border-radius: 9px; font-family: var(--font); font-size: 13px; font-weight: 700; cursor: pointer; align-self: flex-start; margin-top: 4px; }
+    .assess-start-btn:disabled { opacity: .5; cursor: not-allowed; }
+    /* Skill profile bars on Profile tab */
+    .skill-prof-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .skill-prof-row .sp-name { font-size: 12px; font-weight: 600; width: 130px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .skill-prof-row .sp-track { flex: 1; height: 8px; background: var(--border); border-radius: 6px; overflow: hidden; }
+    .skill-prof-row .sp-fill { height: 100%; border-radius: 6px; background: var(--accent); }
+    .sp-fill.EXPERT { background: var(--green); }
+    .sp-fill.ADVANCED { background: var(--accent); }
+    .sp-fill.INTERMEDIATE { background: var(--yellow); }
+    .sp-fill.BEGINNER { background: var(--red-l); }
+    /* Upgrade plan cards */
+    .plan-card { border: 2px solid var(--border); border-radius: 14px; padding: 20px; text-align: center; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+    .plan-card:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-l); }
+    .plan-card.current { border-color: var(--green); background: var(--green-l); }
+    .plan-card .plan-price { font-size: 26px; font-weight: 800; color: var(--accent); margin: 8px 0; }
+    .plan-card .plan-limit { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .plan-card ul { list-style: none; text-align: left; font-size: 12px; color: var(--text2); }
+    .plan-card ul li::before { content: '✔ '; color: var(--green); font-weight: 700; }
+
+    /* job detail & app detail */
+    .detail-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 20px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); margin: 0 4px 4px 0; }
+    .stage-timeline { list-style: none; padding: 0; margin: 0; }
+    .stage-timeline li { display: flex; gap: 14px; padding-bottom: 18px; position: relative; }
+    .stage-timeline li::before { content: ''; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: var(--border); }
+    .stage-timeline li:last-child::before { display: none; }
+    .tl-dot { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; }
+    .tl-dot span { font-size: 11px; color: #fff; font-weight: 700; }
+    .tl-body h4 { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+    .tl-body p  { font-size: 12px; color: var(--muted); }
+
+    /* candidate messaging */
+    .cand-msg-thread .c-bubble { max-width: 80%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.55; word-break: break-word; }
+    .cand-msg-thread .c-bubble.mine   { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+    .cand-msg-thread .c-bubble.theirs { align-self: flex-start; background: var(--surface); border: 1.5px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+    .cand-msg-thread .c-meta { font-size: 10px; margin-top: 4px; opacity: .7; }
+    .cand-msg-thread .c-bubble.mine .c-meta { text-align: right; }
+    .msg-unread-badge { background: var(--red, #ef4444); color: #fff; font-size: 10px; font-weight: 700; border-radius: 20px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+
+    /* ── Full-text job search ───────────────────────────────────────────────── */
+    .fts-wrap { position:relative; margin-bottom:10px; }
+    .fts-input-row { display:flex; gap:0; border:2px solid var(--border); border-radius:12px; overflow:hidden; background:var(--surface); transition:border-color .2s; }
+    .fts-input-row:focus-within { border-color:var(--accent); }
+    .fts-input-row input { flex:1; border:none; padding:13px 16px; font-size:14px; background:transparent; color:var(--text); outline:none; font-family:var(--font); }
+    .fts-search-btn { padding:13px 22px; background:var(--accent); color:#fff; border:none; font-weight:700; cursor:pointer; font-size:13px; white-space:nowrap; font-family:var(--font); }
+    .fts-search-btn:hover { background:#1d4ed8; }
+    .fts-suggest { position:absolute; top:calc(100% + 4px); left:0; right:0; background:var(--surface); border:1.5px solid var(--border); border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.12); z-index:200; max-height:280px; overflow-y:auto; }
+    .fts-suggest-item { padding:10px 16px; display:flex; align-items:center; gap:10px; cursor:pointer; font-size:13px; }
+    .fts-suggest-item:hover { background:var(--accent-l); }
+    .fts-suggest-item .sug-type { font-size:10px; color:var(--muted2); background:var(--bg); padding:2px 7px; border-radius:8px; margin-left:auto; white-space:nowrap; }
+    .fts-filter-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; align-items:center; }
+    .fts-filter-bar select { padding:9px 12px; background:var(--surface); border:1.5px solid var(--border); border-radius:9px; font-size:13px; color:var(--text); outline:none; cursor:pointer; font-family:var(--font); }
+    .fts-adv-btn { padding:9px 14px; background:var(--surface); border:1.5px solid var(--border); border-radius:9px; font-size:13px; cursor:pointer; color:var(--muted); font-family:var(--font); transition:all .2s; }
+    .fts-adv-btn.active { background:var(--accent-l); border-color:var(--accent); color:var(--accent); font-weight:700; }
+    .fts-adv-panel { background:var(--surface); border:1.5px solid var(--border); border-radius:12px; padding:16px 20px; margin-bottom:10px; display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px; }
+    .fts-adv-panel label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; display:block; margin-bottom:4px; }
+    .fts-adv-panel input, .fts-adv-panel select { width:100%; padding:8px 10px; background:var(--bg); border:1.5px solid var(--border); border-radius:8px; font-size:13px; color:var(--text); outline:none; box-sizing:border-box; font-family:var(--font); }
+    .fts-adv-panel input:focus, .fts-adv-panel select:focus { border-color:var(--accent); }
+    .fts-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; min-height:0; }
+    .fts-chip { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; background:var(--accent-l); border:1px solid var(--accent); color:var(--accent); border-radius:20px; font-size:12px; font-weight:600; }
+    .fts-chip button { background:none; border:none; cursor:pointer; color:var(--accent); font-size:15px; padding:0; line-height:1; }
+    .fts-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .fts-count { font-size:13px; color:var(--muted); font-weight:600; }
+    .city-sw { position:relative; }
+    .city-sw-dd { position:absolute; top:100%; left:0; right:0; background:var(--surface); border:1.5px solid var(--border); border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,.1); z-index:150; max-height:200px; overflow-y:auto; margin-top:2px; }
+    .city-sw-dd div { padding:9px 12px; font-size:13px; cursor:pointer; }
+    .city-sw-dd div:hover { background:var(--accent-l); }
+    /* job cards */
+    .job-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 20px; cursor: pointer; transition: border-color .2s, box-shadow .2s; display: flex; flex-direction: column; }
+    .job-card:hover { border-color: var(--accent); box-shadow: 0 4px 20px rgba(26,86,219,.1); }
+    .job-card .jc-co  { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .job-card .jc-title { font-family: var(--serif); font-size: 16px; font-weight: 600; margin:6px 0 8px; line-height: 1.3; }
+    .job-card .jc-snippet { font-size:12px; color:var(--muted); margin-bottom:8px; line-height:1.55; }
+    .job-card .jc-snippet mark { background:#fef9c3; color:#854d0e; border-radius:2px; padding:0 1px; font-style:normal; }
+    .job-card .jc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; flex: 1; }
+    .tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+    .tag.blue   { background: var(--accent-l); color: var(--accent); }
+    .tag.green  { background: var(--green-l); color: var(--green); }
+    .tag.gray   { background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+    .badge-featured { display:inline-flex; align-items:center; gap:3px; padding:2px 8px; background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; border-radius:8px; font-size:10px; font-weight:700; }
+    .badge-urgent   { display:inline-flex; align-items:center; gap:3px; padding:2px 8px; background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; border-radius:8px; font-size:10px; font-weight:700; }
+    .job-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 16px; }
+    .fts-load-more { text-align:center; padding:24px 0 8px; }
+    .fts-load-more button { padding:11px 32px; background:var(--surface); border:2px solid var(--accent); color:var(--accent); border-radius:10px; font-size:14px; font-weight:700; cursor:pointer; font-family:var(--font); }
+    .fts-load-more button:hover { background:var(--accent-l); }
+    /* legacy .filter-row kept for other uses */
+    .filter-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+    .filter-row input, .filter-row select { padding: 10px 14px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; font-family: var(--font); font-size: 13px; color: var(--text); outline: none; }
+    /* Checkbox pill (alert modal + preferences) */
+    .chk-pill { display:flex; align-items:center; gap:5px; padding:5px 12px; background:var(--card); border:1.5px solid var(--border); border-radius:20px; font-size:12px; font-weight:600; color:var(--muted); cursor:pointer; transition:border-color .2s,color .2s,background .2s; }
+    .chk-pill:has(input:checked) { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,.1); }
+    .chk-pill input { display:none; }
+
+    /* ── JOB PREFERENCES ── */
+    .pref-status-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:4px; }
+    .status-tile { display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; padding:16px 12px; border:1.5px solid var(--border); border-radius:12px; cursor:pointer; transition:border-color .2s,background .2s; background:var(--bg); }
+    .status-tile:has(input:checked) { border-color:var(--accent); background:rgba(79,142,247,.08); }
+    .status-tile input { display:none; }
+    .st-icon  { font-size:22px; line-height:1; }
+    .st-label { font-size:13px; font-weight:700; color:var(--text); margin-top:2px; }
+    .st-sub   { font-size:11px; color:var(--muted); }
+    .pref-tags { display:flex; flex-wrap:wrap; gap:6px; min-height:26px; margin-bottom:8px; }
+    .pref-tag { display:inline-flex; align-items:center; gap:5px; background:rgba(79,142,247,.12); border:1px solid var(--accent); color:var(--accent); font-size:12px; font-weight:600; padding:3px 10px 3px 12px; border-radius:20px; }
+    .pref-tag .rm { cursor:pointer; font-size:14px; line-height:1; opacity:.6; }
+    .pref-tag .rm:hover { opacity:1; }
+    .pref-dropdown { position:absolute; top:calc(100% + 4px); left:0; right:0; background:var(--surface); border:1px solid var(--border); border-radius:10px; max-height:180px; overflow-y:auto; z-index:120; box-shadow:0 8px 24px rgba(0,0,0,.14); }
+    .pref-dd-item { padding:9px 14px; font-size:13px; cursor:pointer; line-height:1.3; }
+    .pref-dd-item:hover { background:var(--bg); }
+    .pref-dd-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+    /* Alert card */
+    .alert-card { background:var(--surface); border:1.5px solid var(--border); border-radius:14px; padding:18px 20px; display:flex; flex-direction:column; gap:12px; transition:border-color .2s; }
+    .alert-card.inactive { opacity:.55; }
+    .alert-card-hd { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .alert-card-name { font-weight:700; font-size:15px; }
+    .alert-card-pills { display:flex; flex-wrap:wrap; gap:6px; }
+    .alert-pill { font-size:11px; padding:3px 9px; border-radius:20px; background:var(--bg); border:1px solid var(--border); color:var(--muted); font-weight:600; }
+    .alert-pill.kw { border-color:var(--accent); color:var(--accent); background:rgba(79,142,247,.08); }
+    .alert-card-ft { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+    .alert-match-count { font-size:13px; font-weight:700; color:var(--green); cursor:pointer; }
+    .alert-match-count:hover { text-decoration:underline; }
+    /* Toggle switch */
+    .toggle-switch { position:relative; display:inline-block; width:38px; height:20px; flex-shrink:0; }
+    .toggle-switch input { opacity:0; width:0; height:0; }
+    .toggle-slider { position:absolute; cursor:pointer; top:0;left:0;right:0;bottom:0; background:var(--border); border-radius:20px; transition:.2s; }
+    .toggle-slider:before { content:''; position:absolute; height:14px; width:14px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.2s; }
+    .toggle-switch input:checked + .toggle-slider { background:var(--green); }
+    .toggle-switch input:checked + .toggle-slider:before { transform:translateX(18px); }
+    /* Save button */
+    .btn-save { background: none; border: 1.5px solid var(--border); border-radius: 8px; color: var(--muted); cursor: pointer; font-size: 15px; padding: 6px 10px; line-height: 1; transition: border-color .2s, color .2s, background .2s; flex-shrink: 0; }
+    .btn-save:hover, .btn-save.saved { border-color: var(--accent2); color: var(--accent2); background: rgba(167,139,250,.08); }
+    .btn-save.saved { background: rgba(167,139,250,.14); }
+    /* Job card action row */
+    .jc-actions { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
+    .jc-actions .btn-apply { flex: 1; padding: 9px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-family: var(--font); font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .2s; }
+    .jc-actions .btn-apply:hover { opacity: .85; }
+    .jc-actions .btn-apply.applied { background: var(--green); cursor: default; opacity: .8; }
+    /* Saved job card status badge */
+    .job-status-expired { opacity: .55; }
+    .saved-date { font-size: 11px; color: var(--muted); margin-top: 8px; }
+    #toast.success { background: var(--green); }
+    #toast.info    { background: var(--accent); }
+
+    /* ── Notification preference toggles ────────────────────────────────── */
+    .np-row { display:grid; grid-template-columns:1fr 90px 90px; gap:8px; align-items:center;
+              padding:14px 0; border-bottom:1px solid var(--border); }
+    .np-row:last-child { border-bottom:none; }
+    .np-label { font-size:13px; font-weight:600; color:var(--text,#111); }
+    .np-desc  { font-size:12px; color:var(--muted,#6b7280); margin-top:2px; }
+    .np-toggle-cell { display:flex; justify-content:center; }
+    /* Toggle switch */
+    .np-toggle { position:relative; display:inline-block; width:40px; height:22px; }
+    .np-toggle input { opacity:0; width:0; height:0; }
+    .np-slider { position:absolute; cursor:pointer; inset:0; background:#cbd5e1;
+                 border-radius:11px; transition:.2s; }
+    .np-slider:before { content:''; position:absolute; height:16px; width:16px; left:3px; bottom:3px;
+                        background:#fff; border-radius:50%; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+    .np-toggle input:checked + .np-slider { background:var(--accent,#1a56db); }
+    .np-toggle input:checked + .np-slider:before { transform:translateX(18px); }
   </style>
 </head>
 <body>
@@ -293,6 +568,21 @@
     <!-- LOGIN CARD -->
     <div class="login-card" id="login-card">
       <h2>Welcome back</h2>
+
+      <!-- Social login buttons -->
+      <div class="oauth-btns">
+        <button class="oauth-btn google" onclick="startOAuth('google','candidate')">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.59-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+          Continue with Google
+        </button>
+        <button class="oauth-btn linkedin" onclick="startOAuth('linkedin','candidate')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          Continue with LinkedIn
+        </button>
+      </div>
+
+      <div class="oauth-divider"><span>or sign in with email</span></div>
+
       <div class="f-group">
         <label>Email</label>
         <input type="email" id="login-email" placeholder="your@email.com" autocomplete="email"/>
@@ -303,7 +593,11 @@
       </div>
       <button class="btn-primary" onclick="doLogin()">Sign In</button>
       <div class="login-err" id="login-err"></div>
-      <p style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:6px">
+        <a href="/forgot-password.html?portal=candidate" style="font-size:12px;color:var(--accent);font-weight:600;text-decoration:none">Forgot password?</a>
+        <a href="/forgot-password.html?tab=user&portal=candidate" style="font-size:12px;color:var(--muted);text-decoration:none">Forgot username?</a>
+      </div>
+      <p style="text-align:center;margin-top:12px;font-size:13px;color:var(--muted)">
         New here? <a href="#" onclick="switchAuthTab('signup')" style="color:var(--accent);font-weight:600;text-decoration:none">Create an account</a>
       </p>
     </div>
@@ -311,6 +605,21 @@
     <!-- SIGNUP CARD -->
     <div class="login-card" id="signup-card" style="display:none">
       <h2>Create Account</h2>
+
+      <!-- Social signup buttons -->
+      <div class="oauth-btns">
+        <button class="oauth-btn google" onclick="startOAuth('google','candidate')">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.08 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-3.59-13.46-8.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+          Sign up with Google
+        </button>
+        <button class="oauth-btn linkedin" onclick="startOAuth('linkedin','candidate')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+          Sign up with LinkedIn
+        </button>
+      </div>
+
+      <div class="oauth-divider"><span>or create account with email</span></div>
+
       <div class="f-group">
         <label>Full Name</label>
         <input type="text" id="signup-name" placeholder="e.g. Ramesh Kumar"/>
@@ -346,14 +655,35 @@
     <div class="topnav-brand">Knowledge<span>Portal</span></div>
     <div class="topnav-right">
       <div class="tab-nav">
-        <button class="tab-btn active" onclick="showTab('quizzes')">My Quizzes</button>
-        <button class="tab-btn" onclick="showTab('history')">History</button>
+        <button class="tab-btn active" data-tab="jobs"          onclick="showTab('jobs')">🔍 Jobs</button>
+        <button class="tab-btn"        data-tab="saved"         onclick="showTab('saved')">🔖 Saved <span id="saved-count-badge" style="display:none;background:var(--accent);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:4px">0</span></button>
+        <button class="tab-btn"        data-tab="alerts"        onclick="showTab('alerts')">🔔 Alerts</button>
+        <button class="tab-btn"        data-tab="applications"  onclick="showTab('applications')">📋 Applications</button>
+        <button class="tab-btn"        data-tab="offers"        onclick="showTab('offers')">📨 Offers</button>
+        <button class="tab-btn"        data-tab="quizzes"       onclick="showTab('quizzes')">📚 Quizzes</button>
+        <button class="tab-btn"        data-tab="assessments"   onclick="showTab('assessments')">🎯 Skill Tests</button>
+        <button class="tab-btn"        data-tab="history"       onclick="showTab('history')">📊 History</button>
+        <button class="tab-btn"        data-tab="profile"       onclick="showTab('profile')">👤 Profile</button>
       </div>
       <div class="topnav-user" id="nav-username"></div>
+      <button class="btn-logout" id="notif-bell" onclick="toggleNotifDrawer()" title="Notifications" style="position:relative;padding:7px 10px;font-size:16px;border-color:var(--border)">
+        🔔<span id="notif-count-badge" style="display:none;position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:20px;line-height:1.4">0</span>
+      </button>
       <button class="btn-logout" onclick="doLogout()">Sign Out</button>
     </div>
   </nav>
-  <div class="page-wrap" id="quizzes-tab">
+  <!-- Notification Drawer -->
+  <div id="notif-drawer" style="display:none;position:fixed;top:61px;right:16px;width:360px;max-height:480px;display:none;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,.14);z-index:200;">
+    <div style="padding:12px 16px 10px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0">
+      Notifications
+      <div style="display:flex;gap:8px">
+        <button onclick="markAllNotifRead()" style="font-size:11px;color:var(--accent);background:none;border:none;cursor:pointer;font-weight:600;padding:0">Mark all read</button>
+        <button onclick="clearReadNotifs()" style="font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;font-weight:600;padding:0">Clear read</button>
+      </div>
+    </div>
+    <div id="notif-drawer-list" style="overflow-y:auto;flex:1"><div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Loading…</div></div>
+  </div>
+  <div class="page-wrap" id="quizzes-tab" style="display:none">
     <div class="page-title">My Quizzes</div>
     <div class="page-subtitle">Quizzes available to you based on your chapter access</div>
     <div id="quizzes-content"><div class="empty-state"><div class="loader"></div></div></div>
@@ -362,6 +692,816 @@
     <div class="page-title">Attempt History</div>
     <div class="page-subtitle">All your past quiz attempts and scores</div>
     <div id="history-content"><div class="empty-state"><div class="loader"></div></div></div>
+  </div>
+
+  <!-- SKILL ASSESSMENTS TAB -->
+  <div class="page-wrap" id="assessments-tab" style="display:none">
+    <div class="page-title">Skill Assessments</div>
+    <div class="page-subtitle">Validate your skills — results are shared with employers to boost your profile</div>
+
+    <!-- Subscription status bar -->
+    <div id="sub-status-bar" style="background:var(--accent-l);border:1px solid var(--accent);border-radius:12px;padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <span id="sub-plan-label" style="font-weight:700;font-size:14px;color:var(--accent)">FREE Plan</span>
+        <span id="sub-quota-label" style="font-size:12px;color:var(--muted);margin-left:12px">3 quizzes / month</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="font-size:12px;color:var(--text2)">
+          Used: <strong id="sub-used">0</strong> / <strong id="sub-limit">3</strong>
+          <span style="color:var(--muted)"> · resets <span id="sub-period-end">–</span></span>
+        </div>
+        <button onclick="openUpgradeModal()" style="padding:6px 16px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer">Upgrade ↑</button>
+      </div>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-row" style="margin-bottom:16px">
+      <input type="text" id="assess-skill-q" placeholder="Filter by skill…" oninput="filterAssessments()"/>
+      <input type="text" id="assess-cat-q"   placeholder="Filter by category…" oninput="filterAssessments()"/>
+    </div>
+
+    <!-- Assessment grid -->
+    <div id="assessments-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+      <div class="empty-state"><div class="loader"></div></div>
+    </div>
+  </div>
+
+  <!-- JOB SEARCH TAB -->
+  <div class="page-wrap" id="jobs-tab">
+    <div class="page-title">Find Jobs</div>
+    <div class="page-subtitle">Search by title, skill, company or keyword — supports phrases and filters</div>
+
+    <!-- ── Keyword input + autocomplete ── -->
+    <div class="fts-wrap">
+      <div class="fts-input-row">
+        <input type="text" id="job-q" placeholder='Job title, skill or company… e.g. "react developer" OR python'
+               oninput="debounceSuggest()" onkeydown="onJobKeydown(event)" autocomplete="off"/>
+        <button class="fts-search-btn" onclick="searchJobs()">🔍 Search</button>
+      </div>
+      <div id="job-suggestions" class="fts-suggest" style="display:none"></div>
+    </div>
+
+    <!-- ── Quick filters ── -->
+    <div class="fts-filter-bar">
+      <select id="job-mode" onchange="searchJobs()">
+        <option value="">Any work mode</option>
+        <option value="REMOTE">Remote</option>
+        <option value="HYBRID">Hybrid</option>
+        <option value="ON_SITE">On-Site</option>
+      </select>
+      <select id="job-emp-type" onchange="searchJobs()">
+        <option value="">Any type</option>
+        <option value="FULL_TIME">Full-Time</option>
+        <option value="PART_TIME">Part-Time</option>
+        <option value="CONTRACT">Contract</option>
+        <option value="INTERNSHIP">Internship</option>
+      </select>
+      <select id="job-exp" onchange="searchJobs()">
+        <option value="">Any experience</option>
+        <option value="0,2">0–2 yrs</option>
+        <option value="2,5">2–5 yrs</option>
+        <option value="5,10">5–10 yrs</option>
+        <option value="10,99">10+ yrs</option>
+      </select>
+      <button class="fts-adv-btn" id="fts-adv-btn" onclick="toggleAdvFilters()">⚙ More filters</button>
+    </div>
+
+    <!-- ── Advanced filter panel (collapsed by default) ── -->
+    <div id="fts-adv-panel" class="fts-adv-panel" style="display:none">
+      <div>
+        <label>Location</label>
+        <div class="city-sw">
+          <input type="text" id="fts-city-q" placeholder="Search city…"
+                 oninput="debounceFtsCity()" autocomplete="off"/>
+          <div id="fts-city-dd" class="city-sw-dd" style="display:none"></div>
+          <input type="hidden" id="fts-city-id"/>
+        </div>
+      </div>
+      <div>
+        <label>Industry</label>
+        <select id="fts-industry" onchange="searchJobs()">
+          <option value="">All industries</option>
+        </select>
+      </div>
+      <div>
+        <label>Job Function</label>
+        <select id="fts-function" onchange="searchJobs()">
+          <option value="">All functions</option>
+        </select>
+      </div>
+      <div>
+        <label>Min Salary (LPA)</label>
+        <input type="number" id="fts-sal-min" placeholder="e.g. 5" min="0" onchange="searchJobs()"/>
+      </div>
+      <div>
+        <label>Max Salary (LPA)</label>
+        <input type="number" id="fts-sal-max" placeholder="e.g. 25" min="0" onchange="searchJobs()"/>
+      </div>
+      <div>
+        <label>Sort By</label>
+        <select id="fts-sort" onchange="searchJobs()">
+          <option value="relevance">Best Match</option>
+          <option value="recent">Most Recent</option>
+          <option value="salary">Highest Salary</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ── Active filter chips ── -->
+    <div id="fts-chips" class="fts-chips"></div>
+
+    <!-- ── Results header ── -->
+    <div id="fts-header" class="fts-header" style="display:none">
+      <span id="fts-count" class="fts-count"></span>
+    </div>
+
+    <!-- ── Results ── -->
+    <div id="jobs-results"><div class="empty-state"><p>Enter a keyword or use filters to browse jobs.</p></div></div>
+
+    <!-- ── Load more ── -->
+    <div id="fts-load-more" class="fts-load-more" style="display:none">
+      <button onclick="loadMoreJobs()">Load more jobs</button>
+    </div>
+  </div>
+
+  <!-- SAVED JOBS TAB -->
+  <div class="page-wrap" id="saved-tab" style="display:none">
+    <div class="page-title">Saved Jobs</div>
+    <div class="page-subtitle">Jobs you bookmarked — apply when you're ready</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+      <span id="saved-jobs-count-label" style="font-size:13px;color:var(--muted)"></span>
+      <button onclick="loadSavedJobs()" style="padding:7px 16px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer">↺ Refresh</button>
+    </div>
+    <div id="saved-jobs-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+      <div class="empty-state"><div class="loader"></div></div>
+    </div>
+  </div>
+
+  <!-- JOB ALERTS TAB -->
+  <div class="page-wrap" id="alerts-tab" style="display:none">
+    <div class="page-title">Job Alerts</div>
+    <div class="page-subtitle">Get notified when new jobs match your criteria</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <span id="alerts-count-label" style="font-size:13px;color:var(--muted)"></span>
+      <button onclick="openAlertModal()" style="padding:9px 20px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer">＋ Create Alert</button>
+    </div>
+    <div id="alerts-list"></div>
+  </div>
+
+  <!-- MY APPLICATIONS TAB -->
+  <div class="page-wrap" id="applications-tab" style="display:none">
+    <div class="page-title">My Applications</div>
+    <div class="page-subtitle">Track the status of your job applications</div>
+    <div id="applications-content"><div class="empty-state"><div class="loader"></div></div></div>
+  </div>
+
+  <!-- OFFERS TAB -->
+  <div class="page-wrap" id="offers-tab" style="display:none">
+    <div class="page-title">My Offers</div>
+    <div class="page-subtitle">Review and respond to job offers from employers</div>
+    <div id="offers-content"><div class="empty-state"><div class="loader"></div></div></div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div class="page-wrap" id="profile-tab" style="display:none">
+    <div class="page-title">My Profile</div>
+    <div class="page-subtitle">Build a complete profile to attract the right opportunities</div>
+
+    <!-- completeness meter -->
+    <div class="profile-completeness">
+      <div class="completeness-ring">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle class="ring-bg"   cx="32" cy="32" r="27"/>
+          <circle class="ring-fill" cx="32" cy="32" r="27" id="ring-fill-circle"
+            stroke-dasharray="169.6" stroke-dashoffset="169.6"/>
+        </svg>
+        <div class="ring-pct" id="prof-pct">0%</div>
+      </div>
+      <div class="completeness-text">
+        <h4>Profile Completeness</h4>
+        <p id="prof-completeness-hint">Add your details to increase visibility to recruiters</p>
+      </div>
+    </div>
+
+    <!-- Basic info -->
+    <div class="section-card">
+      <div class="section-head">
+        <h3>Basic Information</h3>
+        <button class="btn-sm-outline" onclick="saveBasicInfo()">Save</button>
+      </div>
+      <div class="section-body">
+        <div class="form-row">
+          <div class="f-group"><label>First Name</label><input type="text" id="p-fname" placeholder="Rahul"/></div>
+          <div class="f-group"><label>Last Name</label><input type="text" id="p-lname" placeholder="Sharma"/></div>
+        </div>
+        <div class="form-row">
+          <div class="f-group"><label>Mobile</label><input type="tel" id="p-mobile" placeholder="+91 98765 43210"/></div>
+          <div class="f-group"><label>Gender</label>
+            <select id="p-gender"><option value="">Prefer not to say</option><option value="MALE">Male</option><option value="FEMALE">Female</option><option value="OTHER">Other</option></select>
+          </div>
+        </div>
+        <div class="f-group"><label>Professional Headline</label><input type="text" id="p-headline" placeholder="e.g. Senior React Developer with 5 years experience"/></div>
+        <div class="f-group"><label>Summary</label><textarea id="p-summary" rows="4" placeholder="Brief about yourself, your strengths and what you're looking for…"></textarea></div>
+        <div class="form-row">
+          <div class="f-group"><label>Total Experience (years)</label><input type="number" id="p-exp" min="0" max="50" step="0.5" placeholder="3.5"/></div>
+          <div class="f-group"><label>Notice Period (days)</label><input type="number" id="p-notice" min="0" max="180" placeholder="30"/></div>
+        </div>
+        <div class="form-row">
+          <div class="f-group"><label>Current CTC (LPA)</label><input type="number" id="p-cur-ctc" step="0.5" placeholder="8"/></div>
+          <div class="f-group"><label>Expected CTC (LPA)</label><input type="number" id="p-exp-ctc" step="0.5" placeholder="12"/></div>
+        </div>
+        <div class="toggle-row">
+          <label>Actively looking for a job</label>
+          <input type="checkbox" class="toggle" id="p-active"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Social links -->
+    <div class="section-card">
+      <div class="section-head"><h3>Social &amp; Portfolio Links</h3><button class="btn-sm-outline" onclick="saveBasicInfo()">Save</button></div>
+      <div class="section-body">
+        <div class="f-group"><label>LinkedIn URL</label><input type="url" id="p-linkedin" placeholder="https://linkedin.com/in/username"/></div>
+        <div class="f-group"><label>GitHub URL</label><input type="url" id="p-github" placeholder="https://github.com/username"/></div>
+        <div class="f-group"><label>Portfolio / Website</label><input type="url" id="p-portfolio" placeholder="https://myportfolio.com"/></div>
+      </div>
+    </div>
+
+    <!-- Skills -->
+    <div class="section-card">
+      <div class="section-head">
+        <h3>Skills</h3>
+        <button class="btn-sm-outline" onclick="openModal('modal-add-skill')">+ Add Skill</button>
+      </div>
+      <div class="section-body">
+        <div class="skill-grid" id="skills-display">
+          <div class="empty-state" style="padding:20px;width:100%">No skills added yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Education -->
+    <div class="section-card">
+      <div class="section-head">
+        <h3>Education</h3>
+        <button class="btn-sm-outline" onclick="openEduModal()">+ Add Education</button>
+      </div>
+      <div class="section-body" id="edu-list">
+        <div class="empty-state" style="padding:20px">No education added yet</div>
+      </div>
+    </div>
+
+    <!-- Experience -->
+    <div class="section-card">
+      <div class="section-head">
+        <h3>Work Experience</h3>
+        <button class="btn-sm-outline" onclick="openExpModal()">+ Add Experience</button>
+      </div>
+      <div class="section-body" id="exp-list">
+        <div class="empty-state" style="padding:20px">No experience added yet</div>
+      </div>
+    </div>
+
+    <!-- Certifications -->
+    <div class="section-card">
+      <div class="section-head">
+        <h3>🏆 Certifications</h3>
+        <button class="btn-sm-outline" onclick="openCertModal()">+ Add</button>
+      </div>
+      <div class="section-body" id="cert-list">
+        <div class="empty-state" style="padding:20px">No certifications added yet</div>
+      </div>
+    </div>
+
+    <!-- Resume -->
+    <!-- ── VERIFIED SKILL SCORES (from assessments) ── -->
+    <div class="section-card" id="skill-scores-card">
+      <div class="section-head">
+        <h3>Verified Skill Scores</h3>
+        <button class="btn-sm-outline" onclick="showTab('assessments')">Take a Skill Test →</button>
+      </div>
+      <div class="section-body" id="skill-scores-body">
+        <div style="text-align:center;color:var(--muted);font-size:13px;padding:16px">Loading skill scores…</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head"><h3>Resume / CV</h3></div>
+      <div class="section-body">
+        <div id="resume-list"></div>
+        <div class="upload-zone" id="resume-upload-zone" onclick="document.getElementById('resume-file-input').click()">
+          <div class="uz-icon">📄</div>
+          <p><strong>Click to upload</strong> or drag &amp; drop your resume<br/>
+          <span style="font-size:11px">PDF or DOCX · Max 5 MB</span></p>
+          <input type="file" id="resume-file-input" accept=".pdf,.doc,.docx" style="display:none" onchange="handleResumeUpload(this)"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── JOB PREFERENCES ── -->
+    <div class="section-card">
+      <div class="section-head">
+        <h3>🎯 Job Preferences</h3>
+        <button class="btn-sm-outline" onclick="savePreferences()">Save Preferences</button>
+      </div>
+      <div class="section-body" style="padding:20px">
+
+        <!-- Job Search Status -->
+        <div class="f-group">
+          <label>Job Search Status</label>
+          <div class="pref-status-row">
+            <label class="status-tile">
+              <input type="radio" name="pref-status" value="ACTIVELY_LOOKING" checked/>
+              <div class="st-icon">🔍</div>
+              <div class="st-label">Actively Looking</div>
+              <div class="st-sub">Ready for interviews now</div>
+            </label>
+            <label class="status-tile">
+              <input type="radio" name="pref-status" value="OPEN_TO_OPPORTUNITIES"/>
+              <div class="st-icon">👀</div>
+              <div class="st-label">Open to Opportunities</div>
+              <div class="st-sub">Would consider the right role</div>
+            </label>
+            <label class="status-tile">
+              <input type="radio" name="pref-status" value="NOT_LOOKING"/>
+              <div class="st-icon">😎</div>
+              <div class="st-label">Not Looking</div>
+              <div class="st-sub">Not open to new roles</div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Work Mode -->
+        <div class="f-group">
+          <label>Preferred Work Mode</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <label class="chk-pill"><input type="checkbox" name="pref-wm" value="REMOTE"/>🌐 Remote</label>
+            <label class="chk-pill"><input type="checkbox" name="pref-wm" value="HYBRID"/>🏡 Hybrid</label>
+            <label class="chk-pill"><input type="checkbox" name="pref-wm" value="ON_SITE"/>🏢 On-Site</label>
+          </div>
+        </div>
+
+        <!-- Employment Type -->
+        <div class="f-group">
+          <label>Employment Type</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <label class="chk-pill"><input type="checkbox" name="pref-et" value="FULL_TIME"/>Full-time</label>
+            <label class="chk-pill"><input type="checkbox" name="pref-et" value="PART_TIME"/>Part-time</label>
+            <label class="chk-pill"><input type="checkbox" name="pref-et" value="CONTRACT"/>Contract</label>
+            <label class="chk-pill"><input type="checkbox" name="pref-et" value="FREELANCE"/>Freelance</label>
+            <label class="chk-pill"><input type="checkbox" name="pref-et" value="INTERNSHIP"/>Internship</label>
+          </div>
+        </div>
+
+        <!-- Salary Range -->
+        <div class="form-row">
+          <div class="f-group">
+            <label>Min Expected Salary (LPA)</label>
+            <input type="number" id="pref-min-sal" min="0" max="500" step="0.5" placeholder="e.g. 8"/>
+          </div>
+          <div class="f-group">
+            <label>Max Expected Salary (LPA)</label>
+            <input type="number" id="pref-max-sal" min="0" max="500" step="0.5" placeholder="e.g. 15"/>
+          </div>
+        </div>
+
+        <!-- Notice Period + Relocate -->
+        <div class="form-row">
+          <div class="f-group">
+            <label>Notice Period</label>
+            <select id="pref-notice">
+              <option value="">Any / Not Applicable</option>
+              <option value="0">Immediate joiner</option>
+              <option value="15">15 days</option>
+              <option value="30">30 days (1 month)</option>
+              <option value="45">45 days</option>
+              <option value="60">60 days (2 months)</option>
+              <option value="90">90 days (3 months)</option>
+              <option value="180">6 months</option>
+            </select>
+          </div>
+          <div class="f-group" style="display:flex;align-items:center;gap:12px;padding-top:26px">
+            <input type="checkbox" class="toggle" id="pref-relocate"/>
+            <label for="pref-relocate" style="font-size:13px;font-weight:600;margin:0;cursor:pointer">Willing to Relocate</label>
+          </div>
+        </div>
+
+        <!-- Preferred Locations -->
+        <div class="f-group">
+          <label>Preferred Locations</label>
+          <div class="pref-tags" id="pref-loc-tags"></div>
+          <div style="position:relative">
+            <input type="text" id="pref-loc-input" placeholder="Type a city name to add…"
+                   oninput="prefCitySearch(this.value)" autocomplete="off"/>
+            <div class="pref-dropdown" id="pref-loc-dd" style="display:none"></div>
+          </div>
+        </div>
+
+        <!-- Preferred Industries -->
+        <div class="f-group">
+          <label>Preferred Industries</label>
+          <div class="pref-tags" id="pref-ind-tags"></div>
+          <div style="position:relative">
+            <input type="text" id="pref-ind-input" placeholder="Type industry name to add…"
+                   oninput="prefIndSearch(this.value)" autocomplete="off"/>
+            <div class="pref-dropdown" id="pref-ind-dd" style="display:none"></div>
+          </div>
+        </div>
+
+        <!-- Preferred Job Functions -->
+        <div class="f-group">
+          <label>Preferred Job Functions</label>
+          <div class="pref-tags" id="pref-fn-tags"></div>
+          <div style="position:relative">
+            <input type="text" id="pref-fn-input" placeholder="Type job function to add…"
+                   oninput="prefFnSearch(this.value)" autocomplete="off"/>
+            <div class="pref-dropdown" id="pref-fn-dd" style="display:none"></div>
+          </div>
+        </div>
+
+      </div><!-- /section-body -->
+    </div><!-- /job-preferences -->
+
+    <!-- ── Notification Preferences ────────────────────────────────────────── -->
+    <div class="section-card" id="notif-pref-section">
+      <div class="section-head">
+        <h3>🔔 Notification Preferences</h3>
+        <button class="btn-sm-outline" onclick="saveNotifPrefs()" id="notif-pref-save-btn">Save Preferences</button>
+      </div>
+      <div class="section-body" style="padding:20px">
+        <p style="font-size:13px;color:var(--text-muted,#6b7280);margin:0 0 20px">
+          Choose how you want to be notified for each type of activity.
+          <strong>Email</strong> sends a message to your inbox. <strong>In-app</strong> shows a bell notification on this portal.
+        </p>
+
+        <!-- Header row -->
+        <div style="display:grid;grid-template-columns:1fr 90px 90px;gap:8px;padding:0 0 8px;border-bottom:1px solid var(--border);margin-bottom:4px">
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted,#6b7280);text-transform:uppercase;letter-spacing:.05em">Notification Type</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted,#6b7280);text-transform:uppercase;letter-spacing:.05em;text-align:center">Email</div>
+          <div style="font-size:11px;font-weight:700;color:var(--text-muted,#6b7280);text-transform:uppercase;letter-spacing:.05em;text-align:center">In-App</div>
+        </div>
+
+        <div id="notif-pref-rows">
+          <div style="padding:20px;text-align:center;color:var(--text-muted,#6b7280);font-size:13px">
+            <div class="loader" style="margin:0 auto 8px"></div> Loading preferences…
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /screen-quizzes -->
+
+<!-- ══════════════ MODALS ══════════════ -->
+
+<!-- ADD SKILL -->
+<div class="modal-overlay" id="modal-add-skill">
+  <div class="modal-box">
+    <div class="modal-hd"><h2>Add Skill</h2><button class="modal-close-btn" onclick="closeModal('modal-add-skill')">✕</button></div>
+    <div class="modal-bd">
+      <div class="f-group"><label>Skill</label>
+        <input type="text" id="skill-search-input" placeholder="Type to search skills…" oninput="searchSkillOptions(this.value)"/>
+        <div id="skill-suggestions" style="border:1px solid var(--border);border-radius:8px;max-height:160px;overflow-y:auto;margin-top:4px;display:none"></div>
+        <input type="hidden" id="skill-selected-id"/>
+        <div id="skill-selected-name" style="margin-top:6px;font-size:12px;color:var(--accent);font-weight:600"></div>
+      </div>
+      <div class="form-row">
+        <div class="f-group"><label>Proficiency</label>
+          <select id="skill-proficiency">
+            <option value="BEGINNER">Beginner</option>
+            <option value="INTERMEDIATE" selected>Intermediate</option>
+            <option value="EXPERT">Expert</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Years of Experience</label>
+          <input type="number" id="skill-years" min="0" max="40" step="0.5" placeholder="2"/>
+        </div>
+      </div>
+      <div class="toggle-row" style="border-top:none;padding-top:0">
+        <label>Mark as primary skill</label>
+        <input type="checkbox" class="toggle" id="skill-primary"/>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-add-skill')">Cancel</button>
+      <button class="btn-submit" onclick="submitSkill()">Add Skill</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT EDUCATION -->
+<div class="modal-overlay" id="modal-edu">
+  <div class="modal-box">
+    <div class="modal-hd"><h2 id="edu-modal-title">Add Education</h2><button class="modal-close-btn" onclick="closeModal('modal-edu')">✕</button></div>
+    <div class="modal-bd">
+      <input type="hidden" id="edu-edit-id"/>
+      <div class="f-group"><label>Institution Name *</label><input type="text" id="edu-institution" placeholder="e.g. IIT Bombay"/></div>
+      <div class="form-row">
+        <div class="f-group"><label>Education Level</label>
+          <select id="edu-level"><option value="">Select…</option></select>
+        </div>
+        <div class="f-group"><label>Stream / Field</label><input type="text" id="edu-stream" placeholder="e.g. Computer Science"/></div>
+      </div>
+      <div class="f-group"><label>Degree / Qualification Name</label><input type="text" id="edu-degree" placeholder="e.g. B.Tech in CSE"/></div>
+      <div class="form-row">
+        <div class="f-group"><label>Start Year</label><input type="number" id="edu-start" min="1970" max="2030" placeholder="2018"/></div>
+        <div class="f-group"><label>End Year</label><input type="number" id="edu-end" min="1970" max="2030" placeholder="2022"/></div>
+      </div>
+      <div class="f-group"><label>Grade / CGPA / Percentage</label><input type="text" id="edu-grade" placeholder="8.5 CGPA / 85%"/></div>
+      <div class="toggle-row">
+        <label>Currently pursuing</label>
+        <input type="checkbox" class="toggle" id="edu-current"/>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-edu')">Cancel</button>
+      <button class="btn-submit" onclick="submitEducation()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT EXPERIENCE -->
+<div class="modal-overlay" id="modal-exp">
+  <div class="modal-box wide">
+    <div class="modal-hd"><h2 id="exp-modal-title">Add Work Experience</h2><button class="modal-close-btn" onclick="closeModal('modal-exp')">✕</button></div>
+    <div class="modal-bd">
+      <input type="hidden" id="exp-edit-id"/>
+      <div class="form-row">
+        <div class="f-group"><label>Company Name *</label><input type="text" id="exp-company" placeholder="e.g. Infosys"/></div>
+        <div class="f-group"><label>Job Title *</label><input type="text" id="exp-title" placeholder="e.g. Software Engineer"/></div>
+      </div>
+      <div class="form-row">
+        <div class="f-group"><label>Employment Type</label>
+          <select id="exp-emptype">
+            <option value="">Select…</option>
+            <option value="FULL_TIME">Full-Time</option>
+            <option value="PART_TIME">Part-Time</option>
+            <option value="CONTRACT">Contract</option>
+            <option value="INTERNSHIP">Internship</option>
+            <option value="FREELANCE">Freelance</option>
+          </select>
+        </div>
+        <div class="f-group"><label>Location</label><input type="text" id="exp-location" placeholder="e.g. Bengaluru, India"/></div>
+      </div>
+      <div class="form-row">
+        <div class="f-group"><label>Start Date</label><input type="month" id="exp-start"/></div>
+        <div class="f-group"><label>End Date</label><input type="month" id="exp-end"/></div>
+      </div>
+      <div class="toggle-row">
+        <label>I currently work here</label>
+        <input type="checkbox" class="toggle" id="exp-current" onchange="document.getElementById('exp-end').disabled=this.checked"/>
+      </div>
+      <div class="f-group"><label>Description</label><textarea id="exp-desc" rows="4" placeholder="Describe your responsibilities, achievements and technologies used…"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-exp')">Cancel</button>
+      <button class="btn-submit" onclick="submitExperience()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT CERTIFICATION -->
+<div class="modal-overlay" id="modal-cert">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <h2 id="cert-modal-title">Add Certification</h2>
+      <button class="modal-close-btn" onclick="closeModal('modal-cert')">✕</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="cert-edit-id"/>
+
+      <div class="f-group">
+        <label>Certification Name *</label>
+        <input type="text" id="cert-name" placeholder="e.g. AWS Certified Solutions Architect"/>
+      </div>
+
+      <div class="form-row">
+        <div class="f-group">
+          <label>Certification Type</label>
+          <select id="cert-type"><option value="">Select type…</option></select>
+        </div>
+        <div class="f-group">
+          <label>Issuing Organisation</label>
+          <input type="text" id="cert-issuer" placeholder="e.g. Amazon Web Services"/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="f-group">
+          <label>Issue Date</label>
+          <input type="month" id="cert-issued"/>
+        </div>
+        <div class="f-group">
+          <label>Expiry Date</label>
+          <input type="month" id="cert-expiry"/>
+          <div style="margin-top:6px;display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="cert-no-expiry" onchange="toggleCertExpiry(this)"/>
+            <label for="cert-no-expiry" style="font-size:12px;font-weight:600;color:var(--muted);cursor:pointer">No Expiry / Lifetime</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="f-group">
+          <label>Credential ID</label>
+          <input type="text" id="cert-cred-id" placeholder="e.g. AWS-ASC-123456"/>
+        </div>
+        <div class="f-group">
+          <label>Credential URL</label>
+          <input type="url" id="cert-cred-url" placeholder="https://credly.com/badges/…"/>
+        </div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-cert')">Cancel</button>
+      <button class="btn-submit" onclick="submitCert()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOB DETAIL -->
+<div class="modal-overlay" id="modal-job-detail">
+  <div class="modal-box wide">
+    <div class="modal-hd">
+      <h2 id="jd-title">Job Detail</h2>
+      <button class="modal-close-btn" onclick="closeModal('modal-job-detail')">✕</button>
+    </div>
+    <div class="modal-bd" id="jd-body"></div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-job-detail')">Close</button>
+      <button id="jd-save-btn" class="btn-save" style="padding:9px 14px;font-size:14px" onclick="toggleSaveJobFromModal()" title="Save job">🔖</button>
+      <button class="btn-submit" id="jd-apply-btn" onclick="">Apply Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPLICATION DETAIL -->
+<div class="modal-overlay" id="modal-app-detail">
+  <div class="modal-box wide">
+    <div class="modal-hd">
+      <h2 id="ad-title">Application Detail</h2>
+      <button class="modal-close-btn" onclick="closeModal('modal-app-detail')">✕</button>
+    </div>
+    <div class="modal-bd" id="ad-body"></div>
+    <div class="modal-ft" id="ad-footer">
+      <button class="btn-cancel" onclick="closeModal('modal-app-detail')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ MESSAGES MODAL ══════════════════ -->
+<div class="modal-overlay" id="modal-messages">
+  <div class="modal-box wide" style="display:flex;flex-direction:column;height:min(92vh,640px)">
+    <div class="modal-hd" style="flex-shrink:0">
+      <h2 id="msg-modal-title">Messages</h2>
+      <button class="modal-close-btn" onclick="closeModal('modal-messages')">✕</button>
+    </div>
+    <!-- Company/Job context bar -->
+    <div id="msg-context-bar" style="padding:8px 20px;background:var(--surface2,#f8fafc);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);flex-shrink:0"></div>
+    <!-- Thread scrollable -->
+    <div class="cand-msg-thread" id="cand-msg-thread" style="flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:10px"></div>
+    <!-- Compose -->
+    <div style="padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end;flex-shrink:0">
+      <textarea id="cand-msg-input" rows="2"
+        style="flex:1;resize:none;font-family:var(--font);font-size:13px;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);outline:none;transition:border-color .15s;line-height:1.5"
+        placeholder="Message the recruiter… (Enter to send, Shift+Enter for new line)"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCandMsg()}"
+        onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"
+      ></textarea>
+      <button id="cand-msg-send-btn"
+        style="flex-shrink:0;width:38px;height:38px;background:var(--accent);color:#fff;border:none;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center"
+        onclick="sendCandMsg()" title="Send">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ JOB ALERT CREATE / EDIT MODAL ══════════════════ -->
+<div class="modal-overlay" id="modal-alert">
+  <div class="modal-box wide">
+    <div class="modal-hd">
+      <h2 id="alert-modal-title">Create Job Alert</h2>
+      <button class="modal-close-btn" onclick="closeModal('modal-alert')">✕</button>
+    </div>
+    <div class="modal-bd" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+
+      <!-- Left column -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-group" style="margin:0">
+          <label>Alert Name *</label>
+          <input id="al-name" type="text" placeholder="e.g. Frontend Developer Jobs" maxlength="150"/>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Keywords</label>
+          <input id="al-keywords" type="text" placeholder="e.g. React, Node.js, Python"/>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">Separate multiple terms with spaces</div>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Min Salary (₹ LPA)</label>
+          <input id="al-salary" type="number" placeholder="e.g. 8" min="0" step="0.5"/>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Alert Frequency</label>
+          <div style="display:flex;gap:12px;margin-top:6px">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text);cursor:pointer;font-weight:400">
+              <input type="radio" name="al-freq" value="DAILY" checked/> Daily
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text);cursor:pointer;font-weight:400">
+              <input type="radio" name="al-freq" value="WEEKLY"/> Weekly
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="form-group" style="margin:0">
+          <label>Work Mode</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px" id="al-work-modes">
+            <label class="chk-pill"><input type="checkbox" value="REMOTE"/>   Remote</label>
+            <label class="chk-pill"><input type="checkbox" value="HYBRID"/>   Hybrid</label>
+            <label class="chk-pill"><input type="checkbox" value="ON_SITE"/>  On-Site</label>
+          </div>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Employment Type</label>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px" id="al-emp-types">
+            <label class="chk-pill"><input type="checkbox" value="FULL_TIME"/>   Full-Time</label>
+            <label class="chk-pill"><input type="checkbox" value="PART_TIME"/>   Part-Time</label>
+            <label class="chk-pill"><input type="checkbox" value="CONTRACT"/>    Contract</label>
+            <label class="chk-pill"><input type="checkbox" value="INTERNSHIP"/>  Internship</label>
+          </div>
+        </div>
+        <!-- Preview pane -->
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Live Preview</span>
+            <button onclick="previewAlertNow()" style="padding:4px 12px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-family:var(--font);font-size:11px;font-weight:700;cursor:pointer">▶ Preview</button>
+          </div>
+          <div id="al-preview-result" style="font-size:12px;color:var(--muted);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px;min-height:64px;max-height:180px;overflow-y:auto">
+            Click Preview to see matching jobs.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-alert')">Cancel</button>
+      <button class="btn-submit" id="al-save-btn" onclick="saveAlert()">Create Alert</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ ALERT MATCHES MODAL ══════════════════ -->
+<div class="modal-overlay" id="modal-alert-matches">
+  <div class="modal-box wide">
+    <div class="modal-hd">
+      <h2 id="alert-matches-title">Matching Jobs</h2>
+      <button class="modal-close-btn" onclick="closeModal('modal-alert-matches')">✕</button>
+    </div>
+    <div class="modal-bd" id="alert-matches-body">
+      <div class="empty-state"><div class="loader"></div></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-alert-matches')">Close</button>
+      <button class="btn-submit" onclick="closeModal('modal-alert-matches');showTab('jobs')">Browse All Jobs</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ UPGRADE PLAN MODAL ══════════════════ -->
+<div class="modal-overlay" id="modal-upgrade">
+  <div class="modal-box wide">
+    <div class="modal-hd">
+      <h2>Upgrade Your Plan</h2>
+      <button class="modal-close-btn" onclick="closeModal('modal-upgrade')">✕</button>
+    </div>
+    <div class="modal-bd">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Take more skill quizzes each month and unlock premium features to stand out to employers.</p>
+      <div id="plan-cards-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+        <div style="text-align:center;color:var(--muted);font-size:13px;padding:20px">Loading plans…</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-upgrade')">Maybe Later</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SKILL ASSESSMENT RESULT MODAL ══════════════════ -->
+<div class="modal-overlay" id="modal-assess-result">
+  <div class="modal-box wide">
+    <div class="modal-hd">
+      <h2 id="assess-result-title">Assessment Result</h2>
+      <button class="modal-close-btn" onclick="closeModal('modal-assess-result')">✕</button>
+    </div>
+    <div class="modal-bd" id="assess-result-body">
+      <!-- Populated by showAssessResult() -->
+    </div>
+    <div class="modal-ft">
+      <button class="btn-cancel" onclick="closeModal('modal-assess-result')">Close</button>
+      <button class="btn-submit" onclick="closeModal('modal-assess-result');showTab('assessments')">Back to Skill Tests</button>
+    </div>
   </div>
 </div>
 
@@ -474,6 +1614,11 @@ let lastResult  = null;   // result summary from last submission
 // ══════════════════════════════════════════════════════
 // UTILITIES
 // ══════════════════════════════════════════════════════
+function fmtDate(d) {
+  if (!d) return '–';
+  return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+
 function toast(msg, type = 'success') {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -498,11 +1643,27 @@ function showScreen(id) {
 
 function showTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
-  document.getElementById('quizzes-tab').style.display = tab === 'quizzes' ? 'block' : 'none';
-  document.getElementById('history-tab').style.display = tab === 'history' ? 'block' : 'none';
-  if (tab === 'history') loadHistory();
+  document.querySelector(`[data-tab="${tab}"]`)?.classList.add('active');
+  ['quizzes','history','jobs','saved','alerts','applications','offers','profile','assessments'].forEach(t => {
+    const el = document.getElementById(t + '-tab');
+    if (el) el.style.display = t === tab ? 'block' : 'none';
+  });
+  if (tab === 'quizzes')      loadQuizzes();
+  if (tab === 'history')      loadHistory();
+  if (tab === 'jobs')         searchJobs();
+  if (tab === 'saved')        loadSavedJobs();
+  if (tab === 'alerts')       loadAlerts();
+  if (tab === 'applications') loadMyApplications();
+  if (tab === 'offers')       loadMyOffers();
+  if (tab === 'profile')      { loadProfile(); loadNotifPrefs(); }
+  if (tab === 'assessments')  loadSkillAssessments();
 }
+
+// ══════════════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 // ══════════════════════════════════════════════════════
 // AUTH TAB SWITCHER
@@ -553,7 +1714,7 @@ async function doSignup() {
   if (password !== confirm) { errEl.textContent = 'Passwords do not match.'; return; }
 
   try {
-    const res  = await fetch(`${API}/auth/register`, {
+    const res  = await fetch(`${API}/auth/register-candidate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, password })
@@ -562,40 +1723,25 @@ async function doSignup() {
 
     if (!res.ok) { errEl.textContent = data.error || 'Signup failed.'; return; }
 
-    // Show success then auto-login
+    // Email verification required — do NOT auto-login
     errEl.style.color = 'var(--green)';
-    errEl.textContent = '✅ Account created! Signing you in...';
-
-    setTimeout(async () => {
-      try {
-        const loginRes  = await fetch(`${API}/auth/login`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
-        });
-        const loginData = await loginRes.json();
-        if (loginData.token) {
-          token = loginData.token;
-          currentUser = loginData.user;
-          localStorage.setItem('quiz_student_token', token);
-          // Clear signup form
-          ['signup-name','signup-email','signup-password','signup-confirm'].forEach(id => {
-            document.getElementById(id).value = '';
-          });
-          bootApp();
-        } else {
-          errEl.style.color = 'var(--muted)';
-          errEl.textContent = 'Account created! Please sign in with your new credentials.';
-          switchAuthTab('login');
-          document.getElementById('login-email').value = email;
-        }
-      } catch {
-        errEl.style.color = 'var(--muted)';
-        errEl.textContent = 'Account created! Please sign in.';
-        switchAuthTab('login');
-        document.getElementById('login-email').value = email;
+    errEl.textContent = '✅ Account created! Please check your email and click the verification link before logging in.';
+    // Clear signup form fields
+    ['signup-name','signup-email','signup-password','signup-confirm'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    // Switch to login tab and pre-fill email after a moment
+    setTimeout(() => {
+      switchAuthTab('login');
+      const loginEmailEl = document.getElementById('login-email');
+      if (loginEmailEl) loginEmailEl.value = email;
+      const loginErrEl = document.getElementById('login-err');
+      if (loginErrEl) {
+        loginErrEl.style.color = 'var(--green)';
+        loginErrEl.textContent = '✉️ A verification email has been sent. Please verify your email before logging in.';
       }
-    }, 1000);
+    }, 1800);
 
   } catch {
     errEl.style.color = 'var(--red)';
@@ -606,6 +1752,53 @@ async function doSignup() {
 // ══════════════════════════════════════════════════════
 // AUTH
 // ══════════════════════════════════════════════════════
+// ── OAuth / SSO ───────────────────────────────────────────────────────────────
+function startOAuth(provider, portal) {
+  const w    = 500, h = 640;
+  const left = Math.round(screen.width  / 2 - w / 2);
+  const top  = Math.round(screen.height / 2 - h / 2);
+  const url  = `/api/auth/${provider}?portal=${portal}`;
+  const popup = window.open(url, 'oauth_popup',
+    `width=${w},height=${h},left=${left},top=${top},toolbar=no,menubar=no,scrollbars=yes`);
+
+  if (!popup || popup.closed) {
+    // Popup blocked — fall back to redirect in the same tab
+    window.location.href = url;
+    return;
+  }
+
+  // Disable the buttons while the popup is open
+  document.querySelectorAll('.oauth-btn').forEach(b => b.disabled = true);
+
+  const handler = (e) => {
+    if (e.origin !== window.location.origin) return;
+    if (!e.data || e.data.type !== 'oauth_result') return;
+    window.removeEventListener('message', handler);
+    document.querySelectorAll('.oauth-btn').forEach(b => b.disabled = false);
+
+    if (!e.data.success || !e.data.token) {
+      const errEl = document.getElementById('login-err') || document.getElementById('signup-err');
+      if (errEl) errEl.textContent = e.data.error || 'OAuth sign-in failed. Please try again.';
+      return;
+    }
+
+    token = e.data.token;
+    localStorage.setItem('quiz_student_token', token);
+    bootApp();
+  };
+
+  window.addEventListener('message', handler);
+
+  // Clean up if the user closes the popup manually
+  const pollClosed = setInterval(() => {
+    if (popup.closed) {
+      clearInterval(pollClosed);
+      window.removeEventListener('message', handler);
+      document.querySelectorAll('.oauth-btn').forEach(b => b.disabled = false);
+    }
+  }, 600);
+}
+
 async function doLogin() {
   const email = document.getElementById('login-email').value.trim();
   const pass  = document.getElementById('login-password').value;
@@ -619,14 +1812,38 @@ async function doLogin() {
       body: JSON.stringify({ email, password: pass })
     });
     const data = await res.json();
-    if (!data.token)           { errEl.textContent = data.error || 'Login failed.'; return; }
-    if (data.user.role !== 'USER') { errEl.textContent = 'This portal is for students only. Use the Admin Panel.'; return; }
+    if (!data.token) {
+      if (data.email_not_verified) {
+        errEl.innerHTML = `${data.error} &nbsp;<a href="#" onclick="resendVerifEmail('${data.email || email}');return false;" style="color:#1a56db;font-weight:600;">Resend verification email</a>`;
+      } else {
+        errEl.textContent = data.error || 'Login failed.';
+      }
+      return;
+    }
+    const role = data.user?.role_extended || data.user?.role || '';
+    const employerRoles = ['EMPLOYER_ADMIN','RECRUITER','HIRING_MANAGER','INTERVIEWER','PLATFORM_ADMIN','VERIFICATION_OPS','FINANCE_ADMIN','SUPPORT_USER'];
+    if (employerRoles.includes(role)) { errEl.textContent = 'Please use the Employer Portal for employer accounts.'; return; }
 
     token = data.token; currentUser = data.user;
     localStorage.setItem('quiz_student_token', token);
     bootApp();
   } catch {
     errEl.textContent = 'Could not connect to server. Is it running on port 5000?';
+  }
+}
+
+async function resendVerifEmail(emailAddr) {
+  const errEl = document.getElementById('login-err');
+  errEl.textContent = 'Sending verification email…';
+  try {
+    const r    = await fetch(`${API}/auth/resend-verification`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: emailAddr }),
+    });
+    const d = await r.json();
+    errEl.textContent = d.message || 'Verification email sent! Please check your inbox.';
+  } catch {
+    errEl.textContent = 'Could not send email. Please try again later.';
   }
 }
 
@@ -637,15 +1854,164 @@ function doLogout() {
   showScreen('screen-login');
 }
 
+// ══════════════════════════════════════════════════════
+// NOTIFICATIONS (candidate-side)
+// ══════════════════════════════════════════════════════
+let _notifOpen = false;
+async function loadNotifCount() {
+  try {
+    const d = await apiFetch('GET', '/notifications?limit=1');
+    const count = d.unread_count || 0;
+    const badge = document.getElementById('notif-count-badge');
+    if (badge) { badge.textContent = count; badge.style.display = count > 0 ? '' : 'none'; }
+  } catch {}
+}
+
+async function toggleNotifDrawer() {
+  const drawer = document.getElementById('notif-drawer');
+  _notifOpen = !_notifOpen;
+  drawer.style.display = _notifOpen ? 'flex' : 'none';
+  if (_notifOpen) await loadNotifDrawer();
+}
+
+document.addEventListener('click', e => {
+  if (_notifOpen && !e.target.closest('#notif-drawer') && !e.target.closest('#notif-bell')) {
+    _notifOpen = false;
+    const d = document.getElementById('notif-drawer');
+    if (d) d.style.display = 'none';
+  }
+});
+
+async function loadNotifDrawer() {
+  const list = document.getElementById('notif-drawer-list');
+  try {
+    const d = await apiFetch('GET', '/notifications?limit=20');
+    const notifs = d.notifications || [];
+    if (!notifs.length) {
+      list.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);font-size:13px">You\'re all caught up 🎉</div>';
+      return;
+    }
+    const typeIcon = {
+      APPLICATION_RECEIVED: '📥',
+      STAGE_UPDATE:         '📋',
+      OFFER_RECEIVED:       '🎊',
+      INTERVIEW_SCHEDULED:  '📅',
+      QUIZ_INVITE:          '📝',
+      JOB_INVITATION:       '📨',
+      SYSTEM:               '🔔',
+    };
+    // Tab to navigate to on click
+    const typeTab = {
+      APPLICATION_RECEIVED: 'applications',
+      STAGE_UPDATE:         'applications',
+      OFFER_RECEIVED:       'offers',
+      INTERVIEW_SCHEDULED:  'applications',
+      JOB_INVITATION:       'jobs',
+    };
+    list.innerHTML = notifs.map(n => {
+      const unread  = !n.is_read;
+      const navTab  = typeTab[n.type];
+      const navBtn  = navTab
+        ? `<button onclick="event.stopPropagation();showTab('${navTab}');toggleNotifDrawer()"
+             style="margin-top:7px;padding:4px 10px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer">
+             View →</button>`
+        : '';
+      return `
+      <div style="padding:11px 14px;border-bottom:1px solid var(--border);${unread ? 'border-left:3px solid var(--accent);' : 'border-left:3px solid transparent;'}background:${unread ? 'var(--accent-l)' : 'transparent'};transition:background .15s">
+        <div style="display:flex;gap:10px;align-items:flex-start">
+          <span style="font-size:20px;flex-shrink:0;margin-top:1px">${typeIcon[n.type] || '🔔'}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:${unread ? '700' : '500'};margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(n.title)}</div>
+            ${n.body ? `<div style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:3px">${n.body}</div>` : ''}
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:11px;color:var(--muted2)">${fmtRelative(n.created_at)}</span>
+              ${navBtn}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+            ${unread ? `<button onclick="markNotifRead('${n.notification_id}')" title="Mark read"
+                style="background:none;border:1px solid var(--border);border-radius:5px;padding:2px 6px;font-size:11px;cursor:pointer;color:var(--muted)">✓</button>` : ''}
+            <button onclick="deleteNotif('${n.notification_id}')" title="Delete"
+              style="background:none;border:1px solid var(--border);border-radius:5px;padding:2px 6px;font-size:11px;cursor:pointer;color:var(--muted)">✕</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    list.innerHTML = `<div style="padding:20px;text-align:center;color:var(--red);font-size:13px">${e.message}</div>`;
+  }
+}
+
+async function markNotifRead(id) {
+  try {
+    await apiFetch('PATCH', '/notifications/' + id + '/read');
+    await loadNotifCount();
+    await loadNotifDrawer();
+  } catch {}
+}
+
+async function markAllNotifRead() {
+  try {
+    await apiFetch('PATCH', '/notifications/read-all');
+    await loadNotifCount();
+    await loadNotifDrawer();
+  } catch {}
+}
+
+async function deleteNotif(id) {
+  try {
+    await apiRest('/api/notifications/' + id, { method: 'DELETE' });
+    await loadNotifCount();
+    await loadNotifDrawer();
+  } catch {}
+}
+
+async function clearReadNotifs() {
+  try {
+    await apiRest('/api/notifications/clear-read', { method: 'DELETE' });
+    await loadNotifCount();
+    await loadNotifDrawer();
+  } catch {}
+}
+
+function fmtRelative(dateStr) {
+  if (!dateStr) return '';
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins  = Math.floor(diff / 60000);
+  const hours = Math.floor(diff / 3600000);
+  const days  = Math.floor(diff / 86400000);
+  if (mins  < 1)  return 'Just now';
+  if (mins  < 60) return `${mins}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  if (days  < 7)  return `${days}d ago`;
+  return new Date(dateStr).toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+}
+
 async function bootApp() {
   try {
     const me = await apiFetch('GET', '/auth/me');
     currentUser = me.user;
-  } catch { doLogout(); return; }
-
-  document.getElementById('nav-username').textContent = currentUser.name;
+  } catch (err) {
+    // Show a clear message rather than silently bouncing to login
+    const errEl = document.getElementById('login-err');
+    if (errEl) {
+      errEl.style.color = 'var(--red)';
+      errEl.textContent = (err.message || '').toLowerCase().includes('failed to fetch')
+        ? 'Cannot reach server. Please ensure it is running on port 5000.'
+        : 'Session expired. Please sign in again.';
+    }
+    token = null;
+    localStorage.removeItem('quiz_student_token');
+    showScreen('screen-login');
+    return;
+  }
+  const nameEl = document.getElementById('nav-username');
+  if (nameEl) nameEl.textContent = currentUser.name || currentUser.email?.split('@')[0] || '';
   showScreen('screen-quizzes');
-  loadQuizzes();
+  showTab('jobs');
+  loadNotifCount();
+  syncSavedJobIds();                   // pre-load saved IDs for save-button states
+  setInterval(loadNotifCount, 60000); // refresh badge every minute
 }
 
 if (token) bootApp();
@@ -889,6 +2255,8 @@ async function submitQuiz() {
     lastResult = data.result;
     lastReview = data.review;  // in-memory only — not stored in DB
     showResult(data.result);
+    // If this was a skill assessment, also show the assessment result modal with skill breakdown
+    maybeShowAssessResult(data);
   } catch(e) {
     toast(e.message, 'error');
   }
@@ -917,7 +2285,7 @@ function retryQuiz() {
 function goHome() {
   answers = {}; quizData = null;
   showScreen('screen-quizzes');
-  loadQuizzes();
+  showTab('quizzes');
 }
 
 // ══════════════════════════════════════════════════════
@@ -1025,6 +2393,1987 @@ function buildReviewBlock(q, index, keys) {
   return block;
 }
 
+// ══════════════════════════════════════════════════════
+// JOB SEARCH
+// ══════════════════════════════════════════════════════
+// Track saved job IDs for instant toggle state
+let _savedJobIds = new Set();
+
+async function syncSavedJobIds() {
+  try {
+    const data = await apiRest('/api/jobs/saved?limit=200');
+    _savedJobIds = new Set((data.jobs || []).map(j => j.job_id));
+    updateSavedBadge(_savedJobIds.size);
+  } catch { /* ignore if not candidate */ }
+}
+
+function updateSavedBadge(count) {
+  const badge = document.getElementById('saved-count-badge');
+  if (!badge) return;
+  if (count > 0) { badge.textContent = count; badge.style.display = 'inline'; }
+  else { badge.style.display = 'none'; }
+}
+
+function buildJobCard(j, showSavedDate = false) {
+  const isSaved      = _savedJobIds.has(j.job_id);
+  const isExpired    = j.status === 'CLOSED' || (j.expiry_date && new Date(j.expiry_date) < new Date());
+  const alreadyApplied = j.already_applied;
+  const titleEsc     = escHtml(j.job_title || '');
+  const titleJs      = (j.job_title || '').replace(/'/g, "\\'");
+  const currSym      = j.salary_currency === 'USD' ? '$' : j.salary_currency === 'GBP' ? '£' : '₹';
+
+  // Badges
+  const badges = [
+    j.is_featured ? `<span class="badge-featured">⭐ Featured</span>` : '',
+    j.is_urgent   ? `<span class="badge-urgent">🔥 Urgent</span>`   : '',
+  ].filter(Boolean).join('');
+
+  // Skills (first 4, from aggregated array returned by API)
+  const skillTags = Array.isArray(j.skills) && j.skills.length
+    ? j.skills.slice(0, 4).map(s => `<span class="tag gray">${escHtml(s)}</span>`).join('')
+    : '';
+
+  // Snippet from ts_headline (contains <mark> tags — rendered as HTML)
+  const snippet = j.snippet
+    ? `<div class="jc-snippet">${j.snippet}</div>`
+    : '';
+
+  // Company logo
+  const logo = j.logo_url
+    ? `<img src="${j.logo_url}" alt="" style="width:26px;height:26px;object-fit:contain;border-radius:5px;border:1px solid var(--border);flex-shrink:0">`
+    : '';
+
+  return `
+    <div class="job-card${isExpired ? ' job-status-expired' : ''}" onclick="openJobDetail(${j.job_id})">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:4px">
+        <div style="display:flex;align-items:center;gap:7px;min-width:0">
+          ${logo}
+          <div class="jc-co" style="margin-bottom:0">${escHtml(j.company_name || 'Company')}</div>
+        </div>
+        ${isExpired ? '<span style="font-size:10px;font-weight:700;color:var(--red);background:rgba(248,113,113,.12);padding:2px 7px;border-radius:8px;white-space:nowrap;flex-shrink:0">Closed</span>' : ''}
+      </div>
+      ${badges ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px">${badges}</div>` : ''}
+      <div class="jc-title">${titleEsc}</div>
+      ${snippet}
+      <div class="jc-tags">
+        ${j.work_mode        ? `<span class="tag blue">${j.work_mode.replace(/_/g,' ')}</span>`                          : ''}
+        ${j.employment_type  ? `<span class="tag gray">${j.employment_type.replace(/_/g,' ')}</span>`                    : ''}
+        ${j.min_exp_years!=null ? `<span class="tag gray">${j.min_exp_years}+ yrs</span>`                                : ''}
+        ${j.is_salary_disclosed&&j.min_salary_lpa ? `<span class="tag green">${currSym}${j.min_salary_lpa}–${j.max_salary_lpa||'?'}L</span>` : ''}
+        ${j.city_name        ? `<span class="tag gray">📍 ${escHtml(j.city_name)}</span>`                                : ''}
+        ${skillTags}
+      </div>
+      ${showSavedDate && j.saved_at ? `<div class="saved-date">🔖 Saved ${new Date(j.saved_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>` : ''}
+      <div class="jc-actions">
+        <button class="btn-apply${alreadyApplied?' applied':''}"
+          onclick="event.stopPropagation();${alreadyApplied ? '' : `applyToJob(${j.job_id},'${titleJs}')`}"
+          ${alreadyApplied ? 'disabled title="Already applied"' : ''}>
+          ${alreadyApplied ? '✔ Applied' : 'Apply Now'}
+        </button>
+        <button id="save-btn-${j.job_id}"
+          class="btn-save${isSaved ? ' saved' : ''}"
+          onclick="event.stopPropagation();toggleSaveJob(${j.job_id})"
+          title="${isSaved ? 'Remove bookmark' : 'Save job'}">
+          🔖
+        </button>
+      </div>
+    </div>`;
+}
+
+async function toggleSaveJob(jobId) {
+  const isSaved = _savedJobIds.has(jobId);
+  try {
+    if (isSaved) {
+      await apiRest(`/api/jobs/${jobId}/save`, { method: 'DELETE' });
+      _savedJobIds.delete(jobId);
+      toast('Job removed from saved.', 'info');
+    } else {
+      await apiRest(`/api/jobs/${jobId}/save`, { method: 'POST' });
+      _savedJobIds.add(jobId);
+      toast('Job saved!', 'success');
+    }
+    updateSavedBadge(_savedJobIds.size);
+    // Update all visible save buttons for this job
+    document.querySelectorAll(`#save-btn-${jobId}`).forEach(btn => {
+      btn.classList.toggle('saved', !isSaved);
+      btn.title = !isSaved ? 'Remove bookmark' : 'Save job';
+    });
+  } catch (e) {
+    toast(e.message || 'Could not update saved status.', 'error');
+  }
+}
+
+async function loadSavedJobs() {
+  const grid  = document.getElementById('saved-jobs-grid');
+  const label = document.getElementById('saved-jobs-count-label');
+  if (!grid) return;
+  grid.innerHTML = '<div class="empty-state"><div class="loader"></div></div>';
+  try {
+    const data = await apiRest('/api/jobs/saved?limit=40');
+    const jobs = data.jobs || [];
+    const total = data.total || 0;
+    if (label) label.textContent = total ? `${total} saved job${total !== 1 ? 's' : ''}` : '';
+    updateSavedBadge(total);
+    _savedJobIds = new Set(jobs.map(j => j.job_id));
+    if (!jobs.length) {
+      grid.innerHTML = `<div class="empty-state">
+        <div class="es-icon">🔖</div>
+        <p>No saved jobs yet.<br/>Browse jobs and click the bookmark button to save them here.</p>
+        <button onclick="showTab('jobs')" style="margin-top:16px;padding:10px 24px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer">Browse Jobs →</button>
+      </div>`;
+      return;
+    }
+    grid.innerHTML = jobs.map(j => buildJobCard(j, true)).join('');
+  } catch (e) {
+    grid.innerHTML = `<div class="empty-state"><p style="color:var(--red)">${e.message}</p></div>`;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// JOB ALERTS
+// ══════════════════════════════════════════════════════
+let _editingAlertId = null;
+let _allAlerts      = [];
+
+async function loadAlerts() {
+  const el = document.getElementById('alerts-list');
+  if (!el) return;
+  el.innerHTML = '<div class="empty-state"><div class="loader"></div></div>';
+  try {
+    const data = await apiRest('/api/job-alerts');
+    _allAlerts = data.alerts || [];
+    const lbl  = document.getElementById('alerts-count-label');
+    if (lbl) lbl.textContent = _allAlerts.length ? `${_allAlerts.length} alert${_allAlerts.length !== 1 ? 's' : ''} (max 10)` : '';
+    renderAlerts(_allAlerts);
+  } catch (e) {
+    el.innerHTML = `<div class="empty-state"><p style="color:var(--red)">${e.message}</p></div>`;
+  }
+}
+
+function renderAlerts(alerts) {
+  const el = document.getElementById('alerts-list');
+  if (!alerts.length) {
+    el.innerHTML = `
+      <div class="empty-state">
+        <div class="es-icon">🔔</div>
+        <p>No job alerts yet.<br/>Create one to get notified when new jobs match your preferences.</p>
+        <button onclick="openAlertModal()" style="margin-top:16px;padding:10px 24px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer">Create Your First Alert</button>
+      </div>`;
+    return;
+  }
+
+  const freqLabel = { DAILY: '📅 Daily', WEEKLY: '📆 Weekly', INSTANT: '⚡ Instant' };
+
+  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px">
+    ${alerts.map(a => {
+      const pills = [];
+      if (a.keywords)     pills.push(`<span class="alert-pill kw">🔍 ${escHtml(a.keywords)}</span>`);
+      const wm = JSON.parse(typeof a.work_modes === 'string' ? a.work_modes : JSON.stringify(a.work_modes || []));
+      wm.forEach(m => pills.push(`<span class="alert-pill">${m.replace(/_/g,' ')}</span>`));
+      const et = JSON.parse(typeof a.employment_types === 'string' ? a.employment_types : JSON.stringify(a.employment_types || []));
+      et.forEach(t => pills.push(`<span class="alert-pill">${t.replace(/_/g,' ')}</span>`));
+      if (a.min_salary_lpa) pills.push(`<span class="alert-pill">₹${a.min_salary_lpa}+ LPA</span>`);
+
+      const lastChecked = a.last_sent_at
+        ? `Last checked ${new Date(a.last_sent_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short'})}`
+        : 'Never checked';
+
+      return `
+        <div class="alert-card${a.is_active ? '' : ' inactive'}" id="alert-card-${a.alert_id}">
+          <div class="alert-card-hd">
+            <div>
+              <div class="alert-card-name">${escHtml(a.alert_name)}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">${freqLabel[a.frequency] || a.frequency} · ${lastChecked}</div>
+            </div>
+            <label class="toggle-switch" title="${a.is_active ? 'Pause alert' : 'Activate alert'}">
+              <input type="checkbox" ${a.is_active ? 'checked' : ''} onchange="toggleAlertById(${a.alert_id}, this)"/>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="alert-card-pills">${pills.length ? pills.join('') : '<span style="font-size:12px;color:var(--muted)">All jobs (no filters)</span>'}</div>
+          <div class="alert-card-ft">
+            <span class="alert-match-count" onclick="viewAlertMatches(${a.alert_id},'${escHtml(a.alert_name).replace(/'/g,"\\'")}')">
+              ${a.matching_count > 0 ? `✅ ${a.matching_count} matching job${a.matching_count !== 1 ? 's' : ''} →` : '0 matches currently'}
+            </span>
+            <div style="display:flex;gap:8px">
+              <button class="btn-sm ghost" onclick="openAlertModal(${a.alert_id})">✏️ Edit</button>
+              <button class="btn-sm danger" onclick="deleteAlertById(${a.alert_id})">🗑</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function openAlertModal(alertId = null) {
+  _editingAlertId = alertId;
+  const isEdit = alertId !== null;
+  document.getElementById('alert-modal-title').textContent = isEdit ? 'Edit Job Alert' : 'Create Job Alert';
+  document.getElementById('al-save-btn').textContent       = isEdit ? 'Save Changes' : 'Create Alert';
+  document.getElementById('al-preview-result').textContent = 'Click Preview to see matching jobs.';
+
+  // Clear form
+  document.getElementById('al-name').value    = '';
+  document.getElementById('al-keywords').value= '';
+  document.getElementById('al-salary').value  = '';
+  document.querySelectorAll('#al-work-modes input').forEach(c => c.checked = false);
+  document.querySelectorAll('#al-emp-types input').forEach(c => c.checked = false);
+  document.querySelector('[name="al-freq"][value="DAILY"]').checked = true;
+
+  if (isEdit) {
+    const a = _allAlerts.find(x => x.alert_id === alertId);
+    if (a) {
+      document.getElementById('al-name').value    = a.alert_name || '';
+      document.getElementById('al-keywords').value= a.keywords   || '';
+      document.getElementById('al-salary').value  = a.min_salary_lpa || '';
+      const freq = document.querySelector(`[name="al-freq"][value="${a.frequency}"]`);
+      if (freq) freq.checked = true;
+      const wm = Array.isArray(a.work_modes) ? a.work_modes : JSON.parse(a.work_modes || '[]');
+      wm.forEach(v => { const c = document.querySelector(`#al-work-modes input[value="${v}"]`); if(c) c.checked = true; });
+      const et = Array.isArray(a.employment_types) ? a.employment_types : JSON.parse(a.employment_types || '[]');
+      et.forEach(v => { const c = document.querySelector(`#al-emp-types input[value="${v}"]`); if(c) c.checked = true; });
+    }
+  }
+  openModal('modal-alert');
+}
+
+function collectAlertForm() {
+  return {
+    alert_name:      document.getElementById('al-name').value.trim()   || 'My Job Alert',
+    keywords:        document.getElementById('al-keywords').value.trim() || null,
+    min_salary_lpa:  parseFloat(document.getElementById('al-salary').value) || null,
+    frequency:       document.querySelector('[name="al-freq"]:checked')?.value || 'DAILY',
+    work_modes:      [...document.querySelectorAll('#al-work-modes input:checked')].map(c => c.value),
+    employment_types:[...document.querySelectorAll('#al-emp-types input:checked')].map(c => c.value),
+    location_ids:    [],
+    function_codes:  [],
+    industry_codes:  [],
+  };
+}
+
+async function previewAlertNow() {
+  const prev = document.getElementById('al-preview-result');
+  prev.innerHTML = '<span style="color:var(--muted)">Loading…</span>';
+  try {
+    const data = await apiRest('/api/job-alerts/preview', {
+      method: 'POST',
+      body: JSON.stringify(collectAlertForm()),
+    });
+    const jobs = data.jobs || [];
+    if (!jobs.length) { prev.innerHTML = '<span style="color:var(--muted)">No matching jobs found for these criteria.</span>'; return; }
+    prev.innerHTML = `<div style="font-size:11px;color:var(--green);font-weight:700;margin-bottom:8px">${jobs.length} matching job${jobs.length!==1?'s':''}${data.total > jobs.length ? ' (showing first ' + jobs.length + ')' : ''}</div>`
+      + jobs.map(j => `<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+          <strong>${escHtml(j.job_title)}</strong>
+          <span style="color:var(--muted);margin-left:6px">${escHtml(j.company_name||'')}</span>
+          ${j.city_name ? `<span style="color:var(--muted)"> · ${escHtml(j.city_name)}</span>` : ''}
+          ${j.is_salary_disclosed && j.min_salary_lpa ? `<span style="color:var(--green);margin-left:4px">₹${j.min_salary_lpa}L</span>` : ''}
+        </div>`).join('');
+  } catch (e) {
+    prev.innerHTML = `<span style="color:var(--red)">${e.message}</span>`;
+  }
+}
+
+async function saveAlert() {
+  const btn  = document.getElementById('al-save-btn');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const body = collectAlertForm();
+    if (_editingAlertId) {
+      await apiRest(`/api/job-alerts/${_editingAlertId}`, { method: 'PATCH', body: JSON.stringify(body) });
+      toast('Alert updated!', 'success');
+    } else {
+      await apiRest('/api/job-alerts', { method: 'POST', body: JSON.stringify(body) });
+      toast('Job alert created!', 'success');
+    }
+    closeModal('modal-alert');
+    loadAlerts();
+  } catch (e) {
+    toast(e.message || 'Could not save alert.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = _editingAlertId ? 'Save Changes' : 'Create Alert';
+  }
+}
+
+async function toggleAlertById(alertId, checkbox) {
+  try {
+    const data = await apiRest(`/api/job-alerts/${alertId}/toggle`, { method: 'PATCH' });
+    const card = document.getElementById(`alert-card-${alertId}`);
+    if (card) card.classList.toggle('inactive', !data.is_active);
+    checkbox.checked = data.is_active;
+    toast(data.is_active ? 'Alert activated.' : 'Alert paused.', 'info');
+  } catch (e) {
+    checkbox.checked = !checkbox.checked; // revert
+    toast(e.message || 'Could not toggle alert.', 'error');
+  }
+}
+
+async function deleteAlertById(alertId) {
+  if (!confirm('Delete this job alert?')) return;
+  try {
+    await apiRest(`/api/job-alerts/${alertId}`, { method: 'DELETE' });
+    toast('Alert deleted.', 'info');
+    loadAlerts();
+  } catch (e) {
+    toast(e.message || 'Could not delete alert.', 'error');
+  }
+}
+
+async function viewAlertMatches(alertId, alertName) {
+  document.getElementById('alert-matches-title').textContent = alertName || 'Matching Jobs';
+  document.getElementById('alert-matches-body').innerHTML = '<div class="empty-state"><div class="loader"></div></div>';
+  openModal('modal-alert-matches');
+  try {
+    const data = await apiRest(`/api/job-alerts/${alertId}/matches`);
+    const jobs = data.jobs || [];
+    if (!jobs.length) {
+      document.getElementById('alert-matches-body').innerHTML =
+        '<div class="empty-state"><div class="es-icon">🔍</div><p>No matching jobs right now. Check back later or adjust your alert criteria.</p></div>';
+      return;
+    }
+    // Sync saved IDs for button state
+    _savedJobIds = new Set([..._savedJobIds, ...jobs.filter(j => j.is_saved).map(j => j.job_id)]);
+    document.getElementById('alert-matches-body').innerHTML =
+      `<div style="font-size:12px;color:var(--muted);margin-bottom:14px">${jobs.length} current matching job${jobs.length!==1?'s':''}</div>`
+      + `<div style="display:flex;flex-direction:column;gap:12px">`
+      + jobs.map(j => `
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;gap:12px;align-items:flex-start">
+          <div style="flex:1">
+            <div style="font-weight:700;font-size:14px;margin-bottom:2px">${escHtml(j.job_title)}</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${escHtml(j.company_name||'')}${j.city_name ? ' · ' + escHtml(j.city_name) : ''}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px">
+              ${j.work_mode       ? `<span class="alert-pill">${j.work_mode.replace(/_/g,' ')}</span>` : ''}
+              ${j.employment_type ? `<span class="alert-pill">${j.employment_type.replace(/_/g,' ')}</span>` : ''}
+              ${j.min_exp_years!=null ? `<span class="alert-pill">${j.min_exp_years}+ yrs</span>` : ''}
+              ${j.is_salary_disclosed && j.min_salary_lpa ? `<span class="alert-pill" style="color:var(--green);border-color:var(--green)">₹${j.min_salary_lpa}–${j.max_salary_lpa||'?'}L</span>` : ''}
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
+            ${j.already_applied
+              ? `<button disabled style="padding:7px 14px;background:var(--green);color:#fff;border:none;border-radius:8px;font-family:var(--font);font-size:12px;font-weight:700;opacity:.7">✔ Applied</button>`
+              : `<button onclick="closeModal('modal-alert-matches');applyToJob(${j.job_id},'${escHtml(j.job_title).replace(/'/g,"\\'")}')" style="padding:7px 14px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer">Apply</button>`}
+            <button id="save-btn-${j.job_id}" class="btn-save${j.is_saved ? ' saved' : ''}" onclick="toggleSaveJob(${j.job_id})" style="padding:5px 8px;font-size:13px" title="${j.is_saved?'Remove bookmark':'Save job'}">🔖</button>
+          </div>
+        </div>`).join('')
+      + `</div>`;
+  } catch (e) {
+    document.getElementById('alert-matches-body').innerHTML =
+      `<div class="empty-state"><p style="color:var(--red)">${e.message}</p></div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  FULL-TEXT JOB SEARCH
+// ═══════════════════════════════════════════════════════════════════════════
+
+let _jobPage  = 1;
+let _jobTotal = 0;
+let _jobPages = 1;
+const _jobLimit = 20;
+let _suggestTimer  = null;
+let _ftsCityTimer  = null;
+let _ftsIndustriesLoaded = false;
+let _ftsFunctionsLoaded  = false;
+
+// ── Autocomplete suggestions ──────────────────────────────────────────────────
+function debounceSuggest() {
+  clearTimeout(_suggestTimer);
+  const q = $('job-q')?.value?.trim() || '';
+  if (q.length < 2) { hideSuggestions(); return; }
+  _suggestTimer = setTimeout(() => fetchSuggestions(q), 220);
+}
+
+async function fetchSuggestions(q) {
+  try {
+    const d = await apiRest(`/api/jobs/suggestions?q=${encodeURIComponent(q)}&limit=8`);
+    const sugs = d.suggestions || [];
+    const dd = $('job-suggestions');
+    if (!dd) return;
+    if (!sugs.length) { dd.style.display = 'none'; return; }
+    dd.innerHTML = sugs.map(s => `
+      <div class="fts-suggest-item" onmousedown="pickSuggestion(${JSON.stringify(escHtml(s.value))})">
+        <span>${s.type === 'company' ? '🏢' : '💼'}</span>
+        <span>${escHtml(s.value)}</span>
+        <span class="sug-type">${s.type === 'company' ? 'Company' : 'Job Title'}</span>
+      </div>`).join('');
+    dd.style.display = 'block';
+  } catch { hideSuggestions(); }
+}
+
+function hideSuggestions() {
+  const dd = $('job-suggestions');
+  if (dd) dd.style.display = 'none';
+}
+
+function pickSuggestion(value) {
+  $('job-q').value = value;
+  hideSuggestions();
+  searchJobs();
+}
+
+function onJobKeydown(e) {
+  if (e.key === 'Enter')  { hideSuggestions(); searchJobs(); }
+  if (e.key === 'Escape') { hideSuggestions(); }
+}
+
+// ── Advanced filter panel ─────────────────────────────────────────────────────
+function toggleAdvFilters() {
+  const panel = $('fts-adv-panel');
+  const btn   = $('fts-adv-btn');
+  if (!panel) return;
+  const opening = panel.style.display === 'none';
+  panel.style.display = opening ? 'grid' : 'none';
+  btn?.classList.toggle('active', opening);
+  if (opening) { loadFtsIndustries(); loadFtsFunctions(); }
+}
+
+async function loadFtsIndustries() {
+  if (_ftsIndustriesLoaded) return;
+  _ftsIndustriesLoaded = true;
+  try {
+    const d = await apiRest('/api/masters/industry');
+    const sel = $('fts-industry');
+    if (!sel) return;
+    (d.data || []).forEach(i => {
+      const o = document.createElement('option');
+      o.value = i.industry_code;
+      o.textContent = i.portal_display || i.industry_name || i.industry_code;
+      sel.appendChild(o);
+    });
+  } catch {}
+}
+
+async function loadFtsFunctions() {
+  if (_ftsFunctionsLoaded) return;
+  _ftsFunctionsLoaded = true;
+  try {
+    const d = await apiRest('/api/masters/job_functions');
+    const sel = $('fts-function');
+    if (!sel) return;
+    (d.data || []).forEach(f => {
+      const o = document.createElement('option');
+      o.value = f.function_code;
+      o.textContent = f.function_name || f.function_code;
+      sel.appendChild(o);
+    });
+  } catch {}
+}
+
+// ── City typeahead inside advanced panel ─────────────────────────────────────
+function debounceFtsCity() {
+  clearTimeout(_ftsCityTimer);
+  const q = $('fts-city-q')?.value?.trim() || '';
+  if (!q) { $('fts-city-id').value = ''; $('fts-city-dd').style.display = 'none'; return; }
+  _ftsCityTimer = setTimeout(() => fetchFtsCities(q), 280);
+}
+
+async function fetchFtsCities(q) {
+  try {
+    const d = await apiRest(`/api/masters/cities/search?q=${encodeURIComponent(q)}&limit=8`);
+    const dd = $('fts-city-dd');
+    const cities = d.cities || [];
+    if (!dd || !cities.length) { if (dd) dd.style.display = 'none'; return; }
+    dd.innerHTML = cities.map(c =>
+      `<div onmousedown="pickFtsCity(${c.city_id},${JSON.stringify(c.city_name + ', ' + c.country_name)})">
+         📍 ${escHtml(c.city_name)}, ${escHtml(c.country_name)}
+       </div>`).join('');
+    dd.style.display = 'block';
+  } catch {}
+}
+
+function pickFtsCity(id, label) {
+  $('fts-city-id').value = id;
+  $('fts-city-q').value  = label;
+  $('fts-city-dd').style.display = 'none';
+  searchJobs();
+}
+
+// ── Active filter chips ───────────────────────────────────────────────────────
+function renderFtsChips() {
+  const wrap = $('fts-chips');
+  if (!wrap) return;
+
+  const defs = [
+    { id: 'job-q',       label: v => v ? `"${v}"` : null,                  clear: () => { $('job-q').value=''; searchJobs(); } },
+    { id: 'job-mode',    label: v => v ? v.replace(/_/g,' ') : null,        clear: () => { $('job-mode').value=''; searchJobs(); } },
+    { id: 'job-emp-type',label: v => v ? v.replace(/_/g,' ') : null,        clear: () => { $('job-emp-type').value=''; searchJobs(); } },
+    { id: 'job-exp',     label: v => v ? 'Exp: '+v.replace(',','–')+'y' : null, clear: () => { $('job-exp').value=''; searchJobs(); } },
+    { id: 'fts-city-q',  label: v => v ? '📍 '+v.split(',')[0] : null,      clear: () => { $('fts-city-q').value=''; $('fts-city-id').value=''; searchJobs(); } },
+    { id: 'fts-industry',label: v => { const s=$('fts-industry'); return (v&&s?.selectedIndex>0) ? s.options[s.selectedIndex].text : null; }, clear: () => { $('fts-industry').value=''; searchJobs(); } },
+    { id: 'fts-function',label: v => { const s=$('fts-function'); return (v&&s?.selectedIndex>0) ? s.options[s.selectedIndex].text : null; }, clear: () => { $('fts-function').value=''; searchJobs(); } },
+    { id: 'fts-sal-min', label: v => v ? `Min ₹${v}L` : null,              clear: () => { $('fts-sal-min').value=''; searchJobs(); } },
+    { id: 'fts-sal-max', label: v => v ? `Max ₹${v}L` : null,              clear: () => { $('fts-sal-max').value=''; searchJobs(); } },
+  ];
+
+  const chips = [];
+  defs.forEach(d => {
+    const el = $(d.id);
+    if (!el) return;
+    const lbl = d.label(el.value);
+    if (lbl) chips.push({ lbl, clear: d.clear });
+  });
+
+  if (!chips.length) { wrap.innerHTML = ''; return; }
+  wrap.innerHTML = chips.map((c, i) =>
+    `<span class="fts-chip">${escHtml(c.lbl)}<button onclick="_ftsClearChip(${i})" title="Remove">×</button></span>`
+  ).join('');
+  window._ftsClearFns = chips.map(c => c.clear);
+}
+function _ftsClearChip(i) { window._ftsClearFns?.[i]?.(); }
+
+// ── Main search ───────────────────────────────────────────────────────────────
+async function searchJobs(append = false) {
+  hideSuggestions();
+
+  const q       = $('job-q')?.value?.trim()       || '';
+  const mode    = $('job-mode')?.value             || '';
+  const empType = $('job-emp-type')?.value         || '';
+  const expRange= $('job-exp')?.value              || '';
+  const cityId  = $('fts-city-id')?.value          || '';
+  const industry= $('fts-industry')?.value         || '';
+  const fn      = $('fts-function')?.value         || '';
+  const salMin  = $('fts-sal-min')?.value          || '';
+  const salMax  = $('fts-sal-max')?.value          || '';
+  const sort    = $('fts-sort')?.value             || 'relevance';
+
+  if (!append) _jobPage = 1;
+
+  const el = $('jobs-results');
+  if (!el) return;
+  if (!append) el.innerHTML = '<div class="empty-state"><div class="loader"></div></div>';
+
+  try {
+    await syncSavedJobIds();
+
+    let url = `/api/jobs?limit=${_jobLimit}&page=${_jobPage}`;
+    if (q)       url += `&keyword=${encodeURIComponent(q)}`;
+    if (mode)    url += `&work_mode=${mode}`;
+    if (empType) url += `&employment_type=${empType}`;
+    if (expRange){ const [mn,mx]=expRange.split(','); url += `&min_exp=${mn}&max_exp=${mx}`; }
+    if (cityId)  url += `&city_id=${cityId}`;
+    if (industry)url += `&industry_code=${encodeURIComponent(industry)}`;
+    if (fn)      url += `&function_code=${encodeURIComponent(fn)}`;
+    if (salMin)  url += `&salary_min=${salMin}`;
+    if (salMax)  url += `&salary_max=${salMax}`;
+    if (sort && sort !== 'relevance') url += `&sort=${sort}`;
+
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res  = await fetch(url, { headers });
+    const data = await res.json();
+    const jobs = data.jobs || [];
+    _jobTotal  = data.total  ?? jobs.length;
+    _jobPages  = data.pages  ?? 1;
+
+    // Results header
+    const hdr = $('fts-header');
+    const cnt = $('fts-count');
+    if (hdr) hdr.style.display = _jobTotal > 0 ? 'flex' : 'none';
+    if (cnt) cnt.textContent = `${_jobTotal.toLocaleString()} job${_jobTotal !== 1 ? 's' : ''} found`;
+
+    // Filter chips
+    renderFtsChips();
+
+    if (!jobs.length && !append) {
+      el.innerHTML = '<div class="empty-state"><div class="es-icon">🔍</div><p>No jobs found. Try different keywords or filters.</p></div>';
+      if ($('fts-load-more')) $('fts-load-more').style.display = 'none';
+      return;
+    }
+
+    if (append) {
+      const grid = el.querySelector('.job-grid');
+      if (grid) grid.insertAdjacentHTML('beforeend', jobs.map(j => buildJobCard(j)).join(''));
+    } else {
+      el.innerHTML = `<div class="job-grid">${jobs.map(j => buildJobCard(j)).join('')}</div>`;
+    }
+
+    const lm = $('fts-load-more');
+    if (lm) lm.style.display = (_jobPage < _jobPages) ? 'block' : 'none';
+
+  } catch (e) {
+    el.innerHTML = `<div class="empty-state">Error: ${escHtml(e.message)}</div>`;
+  }
+}
+
+function loadMoreJobs() {
+  _jobPage++;
+  searchJobs(true);
+}
+
+// Close suggestions when clicking outside
+document.addEventListener('click', e => {
+  if (!e.target.closest('.fts-wrap'))    hideSuggestions();
+  if (!e.target.closest('.city-sw'))     { const dd=$('fts-city-dd'); if(dd) dd.style.display='none'; }
+});
+
+async function openJobDetail(jobId) {
+  openModal('modal-job-detail');
+  document.getElementById('jd-body').innerHTML='<div class="empty-state"><div class="loader"></div></div>';
+  try {
+    const res  = await fetch(`/api/jobs/${jobId}`, { headers:{Authorization:`Bearer ${token}`} });
+    const data = await res.json();
+    const j = data.job || data;
+    document.getElementById('jd-title').textContent = j.job_title||'Job Detail';
+    document.getElementById('jd-apply-btn').onclick = ()=>{ closeModal('modal-job-detail'); applyToJob(j.job_id, j.job_title); };
+    // Save button state
+    window._jdCurrentJobId = j.job_id;
+    const saveBtn = document.getElementById('jd-save-btn');
+    if (saveBtn) {
+      const isSaved = _savedJobIds.has(j.job_id);
+      saveBtn.classList.toggle('saved', isSaved);
+      saveBtn.title = isSaved ? 'Remove bookmark' : 'Save job';
+    }
+    document.getElementById('jd-body').innerHTML=`
+      <div style="margin-bottom:16px">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">${j.company_name||''}</div>
+        <div style="font-family:var(--serif);font-size:22px;font-weight:700;margin-bottom:12px">${j.job_title}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+          ${j.work_mode?`<span class="detail-pill">📍 ${j.work_mode.replace(/_/g,' ')}</span>`:''}
+          ${j.employment_type?`<span class="detail-pill">💼 ${j.employment_type.replace(/_/g,' ')}</span>`:''}
+          ${j.min_exp_years!=null?`<span class="detail-pill">⏱ ${j.min_exp_years}${j.max_exp_years?'–'+j.max_exp_years:'+'}  yrs exp</span>`:''}
+          ${j.is_salary_disclosed&&j.min_salary_lpa?`<span class="detail-pill" style="background:var(--green-l);border-color:var(--green-l);color:var(--green)">₹${j.min_salary_lpa}–${j.max_salary_lpa||'?'} LPA</span>`:''}
+          ${j.application_deadline?`<span class="detail-pill">📅 Apply by ${fmtDate(j.application_deadline)}</span>`:''}
+          ${j.openings?`<span class="detail-pill">👥 ${j.openings} opening${j.openings>1?'s':''}</span>`:''}
+        </div>
+      </div>
+      ${j.description?`<div style="margin-bottom:20px"><h4 style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px">Job Description</h4><div style="font-size:14px;line-height:1.7;white-space:pre-wrap">${j.description}</div></div>`:''}
+      ${j.company_description?`<div style="background:var(--bg);border-radius:10px;padding:16px;margin-top:10px"><h4 style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">ABOUT ${(j.company_name||'').toUpperCase()}</h4><p style="font-size:13px;color:var(--text2);line-height:1.6">${j.company_description}</p></div>`:''}`;
+  } catch(e) { document.getElementById('jd-body').innerHTML=`<div class="empty-state">${e.message}</div>`; }
+}
+
+async function applyToJob(jobId, jobTitle) {
+  if (!confirm(`Apply to "${jobTitle}"?`)) return;
+  try {
+    const res  = await fetch('/api/applications',{
+      method:'POST', headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
+      body: JSON.stringify({ job_id: jobId })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error||'Application failed');
+    toast(`Applied to ${jobTitle}!`, 'success');
+    showTab('applications');
+  } catch(e) { toast(e.message,'error'); }
+}
+
+async function toggleSaveJobFromModal() {
+  const jobId = window._jdCurrentJobId;
+  if (!jobId) return;
+  await toggleSaveJob(jobId);
+  // Update the modal save button state
+  const saveBtn = document.getElementById('jd-save-btn');
+  if (saveBtn) {
+    const isSaved = _savedJobIds.has(jobId);
+    saveBtn.classList.toggle('saved', isSaved);
+    saveBtn.title = isSaved ? 'Remove bookmark' : 'Save job';
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// MY APPLICATIONS
+// ══════════════════════════════════════════════════════
+async function loadMyApplications() {
+  const el = document.getElementById('applications-content');
+  if (!el) return;
+  el.innerHTML = '<div class="empty-state"><div class="loader"></div></div>';
+  try {
+    const [appsRes, ucRes] = await Promise.all([
+      fetch('/api/applications/my',       {headers:{Authorization:`Bearer ${token}`}}),
+      fetch('/api/messages/unread-counts', {headers:{Authorization:`Bearer ${token}`}}).catch(()=>null),
+    ]);
+    const data = await appsRes.json();
+    const apps = data.applications || [];
+    if (!apps.length) { el.innerHTML=`<div class="empty-state"><div class="es-icon">📋</div><p>No applications yet.<br/>Browse jobs and click Apply Now to get started.</p></div>`; return; }
+
+    // Build unread map
+    const unreadMap = {};
+    if (ucRes && ucRes.ok) {
+      const uc = await ucRes.json();
+      (uc.counts || []).forEach(c => { unreadMap[c.application_id] = c.unread; });
+    }
+
+    const stageColor = s => ({Applied:'var(--accent)',Screening:'#0891b2',Assessment:'#7c3aed',Interview:'var(--yellow)',Offer:'var(--green)',Hired:'var(--green)',Rejected:'var(--red)'}[s]||'var(--muted)');
+    const statusCls  = s => s==='HIRED'?'pass':s==='REJECTED'?'fail':s==='WITHDRAWN'?'':'' ;
+
+    el.innerHTML = `<div class="history-table-wrap"><table>
+      <thead><tr><th>Company</th><th>Job Title</th><th>Current Stage</th><th>Status</th><th>Applied</th><th>Actions</th></tr></thead>
+      <tbody>
+      ${apps.map(a=>{
+        const unread = unreadMap[a.application_id] || 0;
+        return `<tr>
+        <td style="font-weight:600">${a.company_name||'–'}</td>
+        <td><strong>${a.job_title||'–'}</strong></td>
+        <td><span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:${stageColor(a.current_stage)+'22'};color:${stageColor(a.current_stage)}">${a.current_stage||'Applied'}</span></td>
+        <td><span class="badge ${statusCls(a.status)}" style="text-transform:none">${a.status}</span></td>
+        <td style="color:var(--muted);font-size:12px;white-space:nowrap">${new Date(a.applied_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td>
+        <td style="white-space:nowrap">
+          <button class="btn-sm-ghost" onclick="openAppDetail(${a.application_id})">View</button>
+          <button class="btn-sm-ghost" style="margin-left:6px;position:relative" onclick="openCandMessages(${a.application_id},'${(a.job_title||'').replace(/'/g,"\\'")}','${(a.company_name||'').replace(/'/g,"\\'")}')">
+            💬 Messages${unread ? `<span class="msg-unread-badge">${unread}</span>` : ''}
+          </button>
+          ${a.status==='ACTIVE'?`<button class="btn-sm-danger" style="margin-left:6px" onclick="withdrawApp(${a.application_id})">Withdraw</button>`:''}
+        </td>
+      </tr>`;
+      }).join('')}
+      </tbody></table></div>`;
+  } catch(e) { el.innerHTML=`<div class="empty-state">Error: ${e.message}</div>`; }
+}
+
+async function openAppDetail(appId) {
+  openModal('modal-app-detail');
+  document.getElementById('ad-body').innerHTML = '<div class="empty-state"><div class="loader"></div></div>';
+  document.getElementById('ad-footer').innerHTML = '<button class="btn-cancel" onclick="closeModal(\'modal-app-detail\')">Close</button>';
+  try {
+    const res  = await fetch(`/api/applications/${appId}/detail`,{headers:{Authorization:`Bearer ${token}`}});
+    const data = await res.json();
+    const a = data.application; const hist = data.history||[];
+    document.getElementById('ad-title').textContent = a.job_title;
+    const fmtDt = d => d?new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
+    document.getElementById('ad-body').innerHTML = `
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+        <div style="flex:1;min-width:220px">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">${a.company_name}</div>
+          <div style="font-family:var(--serif);font-size:18px;font-weight:700;margin-bottom:10px">${a.job_title}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${a.work_mode?`<span class="detail-pill">${a.work_mode.replace(/_/g,' ')}</span>`:''}
+            ${a.employment_type?`<span class="detail-pill">${a.employment_type.replace(/_/g,' ')}</span>`:''}
+            ${a.is_salary_disclosed&&a.min_salary_lpa?`<span class="detail-pill" style="background:var(--green-l);color:var(--green)">₹${a.min_salary_lpa}–${a.max_salary_lpa||'?'} LPA</span>`:''}
+          </div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Applied on</div>
+          <div style="font-size:13px;font-weight:600">${fmtDt(a.applied_at)}</div>
+          <div style="margin-top:8px;font-size:11px;color:var(--muted);margin-bottom:4px">Current Stage</div>
+          <span style="font-size:13px;font-weight:700;padding:4px 12px;border-radius:20px;background:var(--accent-l);color:var(--accent)">${a.current_stage||'Applied'}</span>
+        </div>
+      </div>
+      <h4 style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:14px">Application Timeline</h4>
+      <ul class="stage-timeline">
+        ${hist.map((h,i)=>`<li>
+          <div class="tl-dot"><span>${i+1}</span></div>
+          <div class="tl-body">
+            <h4>${h.to_stage||'Application Received'}</h4>
+            <p>${h.note||''} · ${fmtDt(h.moved_at)}</p>
+          </div>
+        </li>`).join('')}
+        ${!hist.length?'<li><div class="tl-dot"><span>1</span></div><div class="tl-body"><h4>Application Received</h4><p>Your application was submitted successfully</p></div></li>':''}
+      </ul>`;
+    if (a.status==='ACTIVE') {
+      document.getElementById('ad-footer').innerHTML=`
+        <button class="btn-cancel" onclick="closeModal('modal-app-detail')">Close</button>
+        <button class="btn-sm-danger" onclick="withdrawApp(${appId},true)">Withdraw Application</button>`;
+    }
+  } catch(e) { document.getElementById('ad-body').innerHTML=`<div class="empty-state">${e.message}</div>`; }
+}
+
+async function withdrawApp(appId, fromModal=false) {
+  if (!confirm('Withdraw this application? This cannot be undone.')) return;
+  try {
+    const res  = await fetch(`/api/applications/${appId}/withdraw`,{method:'PATCH',headers:{Authorization:`Bearer ${token}`}});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error||'Withdraw failed');
+    toast('Application withdrawn.','success');
+    if (fromModal) closeModal('modal-app-detail');
+    loadMyApplications();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ══════════════════════════════════════════════════════
+// CANDIDATE MESSAGING
+// ══════════════════════════════════════════════════════
+let _candMsgAppId = null;
+
+async function openCandMessages(appId, jobTitle, companyName) {
+  _candMsgAppId = appId;
+  openModal('modal-messages');
+  document.getElementById('msg-modal-title').textContent = '💬 Messages';
+  document.getElementById('msg-context-bar').textContent = `${jobTitle} · ${companyName}`;
+  const thread = document.getElementById('cand-msg-thread');
+  thread.innerHTML = '<div class="empty-state" style="padding:20px 0"><div class="loader"></div></div>';
+
+  try {
+    const res  = await fetch(`/api/messages/${appId}`, { headers: { Authorization: `Bearer ${token}` } });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load messages.');
+
+    const msgs = data.messages || [];
+    thread.innerHTML = msgs.length
+      ? msgs.map(m => renderCandBubble(m)).join('')
+      : '<p style="text-align:center;color:var(--muted);font-size:13px;margin:20px 0">No messages yet. Send the first message below.</p>';
+
+    thread.scrollTop = thread.scrollHeight;
+
+    // Mark messages as read (fire and forget)
+    if (data.unread > 0) {
+      fetch(`/api/messages/${appId}/read`, { method:'PATCH', headers:{ Authorization:`Bearer ${token}` } }).catch(()=>{});
+      loadMyApplications(); // Refresh unread badges
+    }
+  } catch(e) {
+    thread.innerHTML = `<p style="color:var(--red);text-align:center;padding:20px">${e.message}</p>`;
+  }
+}
+
+function renderCandBubble(m) {
+  const isMine = m.sender_role === 'CANDIDATE';
+  const senderLabel = isMine ? 'You' :
+    ({ EMPLOYER_ADMIN:'Employer', RECRUITER:'Recruiter', HIRING_MANAGER:'Hiring Manager',
+       INTERVIEWER:'Interviewer', PLATFORM_ADMIN:'Platform' }[m.sender_role] || m.sender_role);
+  const fmtDT = d => d ? new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+  return `<div class="c-bubble ${isMine ? 'mine' : 'theirs'}">
+    ${m.body.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+    <div class="c-meta">${isMine ? fmtDT(m.created_at) : senderLabel + ' · ' + fmtDT(m.created_at)}</div>
+  </div>`;
+}
+
+async function sendCandMsg() {
+  const input = document.getElementById('cand-msg-input');
+  const body  = (input?.value || '').trim();
+  if (!body || !_candMsgAppId) return;
+  const btn = document.getElementById('cand-msg-send-btn');
+  if (btn) btn.disabled = true;
+
+  try {
+    const res  = await fetch(`/api/messages/${_candMsgAppId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ body }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to send.');
+
+    const thread = document.getElementById('cand-msg-thread');
+    if (thread) {
+      const empty = thread.querySelector('p');
+      if (empty && !empty.classList.contains('c-bubble')) empty.remove();
+      thread.insertAdjacentHTML('beforeend', renderCandBubble(data.data));
+      thread.scrollTop = thread.scrollHeight;
+    }
+    if (input) input.value = '';
+  } catch(e) {
+    toast(e.message || 'Failed to send.', 'error');
+  } finally {
+    if (btn) btn.disabled = false;
+    if (input) input.focus();
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// OFFERS
+// ══════════════════════════════════════════════════════
+async function loadMyOffers() {
+  const container = document.getElementById('offers-content');
+  container.innerHTML = '<div class="empty-state"><div class="loader"></div></div>';
+  try {
+    const res  = await fetch('/api/offers/my', { headers: { Authorization: `Bearer ${token}` } });
+    const data = await res.json();
+    const offers = data.offers || [];
+
+    if (!offers.length) {
+      container.innerHTML = `<div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No offers yet</div>
+        <div class="empty-sub">Employers will send offers here once you reach the offer stage.</div>
+      </div>`;
+      return;
+    }
+
+    const statusColor = { PENDING:'#d97706', ACCEPTED:'#059669', DECLINED:'#dc2626', EXPIRED:'#9ca3af', WITHDRAWN:'#9ca3af' };
+    const isExpired = o => o.status === 'PENDING' && new Date(o.expiry_date) < new Date();
+
+    container.innerHTML = offers.map(o => {
+      const effStatus = isExpired(o) ? 'EXPIRED' : o.status;
+      const color     = statusColor[effStatus] || '#6b7280';
+      const isPending = o.status === 'PENDING' && !isExpired(o);
+      return `
+      <div class="app-card" style="border-left:4px solid ${color}">
+        <div class="app-card-header">
+          <div>
+            <div class="app-job-title">${o.job_title||'–'}</div>
+            <div class="app-company">${o.company_name||'–'}</div>
+          </div>
+          <span class="stage-badge" style="background:${color}20;color:${color};border:1.5px solid ${color}40">${effStatus}</span>
+        </div>
+        <div class="app-meta">
+          ${o.ctc_offered ? `<span>💰 ₹${Number(o.ctc_offered).toLocaleString('en-IN')} LPA</span>` : ''}
+          ${o.joining_date ? `<span>📅 Join by ${fmtDate(o.joining_date)}</span>` : ''}
+          <span>⏳ Expires ${fmtDate(o.expiry_date)}</span>
+          <span>📤 Received ${fmtDate(o.created_at)}</span>
+        </div>
+        ${o.candidate_response ? `<div style="font-size:12px;color:var(--muted);margin-top:8px">Your response: <em>${o.candidate_response}</em></div>` : ''}
+        ${isPending ? `
+        <div class="app-actions" style="margin-top:12px;display:flex;gap:8px">
+          <button class="skill-add-btn" style="background:var(--green);color:#fff;border:none;padding:8px 18px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer"
+            onclick="respondOffer(${o.offer_id},'ACCEPTED')">✓ Accept Offer</button>
+          <button class="skill-add-btn" style="background:#fff;color:var(--red);border:1.5px solid var(--red);padding:8px 18px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer"
+            onclick="respondOffer(${o.offer_id},'DECLINED')">✕ Decline</button>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+  } catch (e) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-title">Error</div><div class="empty-sub">${e.message}</div></div>`;
+  }
+}
+
+async function respondOffer(offerId, action) {
+  const label = action === 'ACCEPTED' ? 'Accept' : 'Decline';
+  if (!confirm(`${label} this offer?`)) return;
+  try {
+    const res = await fetch(`/api/offers/${offerId}/respond`, {
+      method: 'PATCH',
+      headers: { 'Content-Type':'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed');
+    toast(action === 'ACCEPTED' ? '🎉 Offer accepted! Congratulations!' : 'Offer declined.', action === 'ACCEPTED' ? 'success' : 'info');
+    loadMyOffers();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+// ══════════════════════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════════════════════
+let _profileData = null;
+let _eduLevels   = [];
+
+async function loadProfile() {
+  try {
+    // Load education levels for dropdown (once)
+    if (!_eduLevels.length) {
+      try {
+        const er = await fetch('/api/masters/education_levels',{headers:{Authorization:`Bearer ${token}`}});
+        const ed = await er.json();
+        _eduLevels = ed.records || [];
+        const sel = document.getElementById('edu-level');
+        sel.innerHTML = '<option value="">Select…</option>' +
+          _eduLevels.map(l=>`<option value="${l.record_code}">${l.level_name}</option>`).join('');
+      } catch {}
+    }
+    const res  = await fetch('/api/candidates/me',{headers:{Authorization:`Bearer ${token}`}});
+    const data = await res.json();
+    _profileData = data;
+    fillProfileForm(data.profile);
+    renderSkills(data.skills||[]);
+    renderEducation(data.education||[]);
+    renderExperience(data.experience||[]);
+    renderResumes(data.documents||[]);
+    renderCertifications(data.certifications||[]);
+    updateCompletenessRing(data.profile?.profile_completeness||0);
+    // Load verified skill scores + preferences in background
+    loadSkillScoresForProfile();
+    loadPreferences();
+  } catch(e) { toast('Failed to load profile: '+e.message,'error'); }
+}
+
+async function loadSkillScoresForProfile() {
+  const body = document.getElementById('skill-scores-body');
+  if (!body) return;
+  try {
+    const data = await apiRest('/api/quizzes/my-skill-scores');
+    const scores = data.skill_scores || [];
+    if (!scores.length) {
+      body.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:10px">
+        No verified skills yet. <a href="#" onclick="showTab('assessments');return false" style="color:var(--accent);font-weight:700">Take a Skill Test →</a>
+      </div>`;
+      return;
+    }
+    body.innerHTML = scores.map(s => {
+      const pct = s.skill_score_percent || 0;
+      const profClass = s.proficiency_level || 'BEGINNER';
+      const verified = s.last_assessed_at ? new Date(s.last_assessed_at).toLocaleDateString() : '';
+      return `
+        <div class="skill-prof-row">
+          <span class="sp-name" title="${escHtml(s.skill_name)}">${escHtml(s.skill_name)}</span>
+          <div class="sp-track"><div class="sp-fill ${profClass}" style="width:${pct}%"></div></div>
+          <span style="font-size:10px;color:var(--muted);width:38px;text-align:right">${pct}%</span>
+          <span style="font-size:9px;background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:1px 7px;color:var(--muted);flex-shrink:0">${profClass}</span>
+          ${verified ? `<span style="font-size:9px;color:var(--muted2);flex-shrink:0">Verified ${verified}</span>` : ''}
+        </div>`;
+    }).join('');
+  } catch {
+    if (body) body.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:10px">Could not load skill scores.</div>';
+  }
+}
+
+function fillProfileForm(p) {
+  if (!p) return;
+  document.getElementById('p-fname').value    = p.first_name||'';
+  document.getElementById('p-lname').value    = p.last_name||'';
+  document.getElementById('p-mobile').value   = p.mobile||'';
+  document.getElementById('p-gender').value   = p.gender||'';
+  document.getElementById('p-headline').value = p.headline||'';
+  document.getElementById('p-summary').value  = p.summary||'';
+  document.getElementById('p-exp').value      = p.total_experience_years??'';
+  document.getElementById('p-notice').value   = p.notice_period_days??'';
+  document.getElementById('p-cur-ctc').value  = p.current_ctc_lpa??'';
+  document.getElementById('p-exp-ctc').value  = p.expected_ctc_lpa??'';
+  document.getElementById('p-active').checked = !!p.is_actively_looking;
+  document.getElementById('p-linkedin').value  = p.linkedin_url||'';
+  document.getElementById('p-github').value    = p.github_url||'';
+  document.getElementById('p-portfolio').value = p.portfolio_url||'';
+}
+
+function updateCompletenessRing(pct) {
+  const circumference = 2 * Math.PI * 27; // r=27
+  const offset = circumference - (pct / 100) * circumference;
+  document.getElementById('ring-fill-circle').style.strokeDashoffset = offset;
+  document.getElementById('prof-pct').textContent = pct + '%';
+  const hints = [
+    [0,  30,  'Add your basic info and skills to get started'],
+    [30, 60,  'Great start! Add education and experience'],
+    [60, 80,  'Almost there! Upload your resume'],
+    [80, 100, 'Your profile is looking great!'],
+    [100,101, 'Profile complete — you\'re ready to be discovered!'],
+  ];
+  const hint = hints.find(([lo,hi])=>pct>=lo&&pct<hi);
+  document.getElementById('prof-completeness-hint').textContent = hint?hint[2]:'';
+}
+
+async function saveBasicInfo() {
+  const body = {
+    first_name:             document.getElementById('p-fname').value.trim()||undefined,
+    last_name:              document.getElementById('p-lname').value.trim()||undefined,
+    mobile:                 document.getElementById('p-mobile').value.trim()||undefined,
+    gender:                 document.getElementById('p-gender').value||undefined,
+    headline:               document.getElementById('p-headline').value.trim()||undefined,
+    summary:                document.getElementById('p-summary').value.trim()||undefined,
+    total_experience_years: document.getElementById('p-exp').value!==''?parseFloat(document.getElementById('p-exp').value):undefined,
+    notice_period_days:     document.getElementById('p-notice').value!==''?parseInt(document.getElementById('p-notice').value):undefined,
+    current_ctc_lpa:        document.getElementById('p-cur-ctc').value!==''?parseFloat(document.getElementById('p-cur-ctc').value):undefined,
+    expected_ctc_lpa:       document.getElementById('p-exp-ctc').value!==''?parseFloat(document.getElementById('p-exp-ctc').value):undefined,
+    is_actively_looking:    document.getElementById('p-active').checked,
+    linkedin_url:           document.getElementById('p-linkedin').value.trim()||undefined,
+    github_url:             document.getElementById('p-github').value.trim()||undefined,
+    portfolio_url:          document.getElementById('p-portfolio').value.trim()||undefined,
+  };
+  try {
+    const res = await fetch('/api/candidates/me',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(body)});
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error||'Save failed');
+    toast('Profile saved!','success');
+    loadProfile();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── Skills ──────────────────────────────────────────
+function renderSkills(skills) {
+  const el = document.getElementById('skills-display');
+  if (!skills.length) { el.innerHTML='<div class="empty-state" style="padding:20px;width:100%">No skills added yet</div>'; return; }
+  const profCls = p => p==='EXPERT'?'expert':p==='INTERMEDIATE'?'intermediate':'beginner';
+  el.innerHTML = skills.map(s=>`
+    <div class="skill-chip">
+      <span>${s.skill_name}</span>
+      <span class="prof-badge ${profCls(s.proficiency)}">${s.proficiency||''}</span>
+      ${s.years_exp?`<span style="font-size:10px;color:var(--muted)">${s.years_exp}y</span>`:''}
+      <span class="chip-remove" onclick="removeSkill(${s.skill_id})" title="Remove">×</span>
+    </div>`).join('');
+}
+
+let _skillSuggestCache = [];
+async function searchSkillOptions(q) {
+  const box = document.getElementById('skill-suggestions');
+  if (!q||q.length<2) { box.style.display='none'; return; }
+  try {
+    const res  = await fetch('/api/masters/skills/search?q='+encodeURIComponent(q),{headers:{Authorization:`Bearer ${token}`}});
+    const data = await res.json();
+    _skillSuggestCache = data.skills||[];
+    if (!_skillSuggestCache.length) { box.style.display='none'; return; }
+    box.style.display='block';
+    box.innerHTML = _skillSuggestCache.map(s=>`
+      <div onclick="selectSkill(${s.skill_id},'${(s.skill_name||'').replace(/'/g,"\\'")}')"]
+        style="padding:8px 12px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border)"
+        onmouseover="this.style.background='var(--accent-l)'" onmouseout="this.style.background=''">${s.skill_name}</div>`).join('');
+  } catch {}
+}
+function selectSkill(id,name) {
+  document.getElementById('skill-selected-id').value  = id;
+  document.getElementById('skill-selected-name').textContent = '✓ '+name;
+  document.getElementById('skill-search-input').value = name;
+  document.getElementById('skill-suggestions').style.display='none';
+}
+async function submitSkill() {
+  const skill_id = document.getElementById('skill-selected-id').value;
+  if (!skill_id) { toast('Please select a skill from the list','error'); return; }
+  const body = {
+    skill_id:   parseInt(skill_id),
+    proficiency:document.getElementById('skill-proficiency').value,
+    years_exp:  document.getElementById('skill-years').value?parseFloat(document.getElementById('skill-years').value):undefined,
+    is_primary: document.getElementById('skill-primary').checked,
+  };
+  try {
+    const res = await fetch('/api/candidates/me/skills',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(body)});
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error||'Failed');
+    toast('Skill added!','success'); closeModal('modal-add-skill');
+    document.getElementById('skill-selected-id').value=''; document.getElementById('skill-selected-name').textContent=''; document.getElementById('skill-search-input').value='';
+    loadProfile();
+  } catch(e) { toast(e.message,'error'); }
+}
+async function removeSkill(skillId) {
+  if (!confirm('Remove this skill?')) return;
+  try {
+    await fetch(`/api/candidates/me/skills/${skillId}`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});
+    toast('Skill removed.','success'); loadProfile();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── Education ──────────────────────────────────────────
+function renderEducation(list) {
+  const el = document.getElementById('edu-list');
+  if (!list.length) { el.innerHTML='<div class="empty-state" style="padding:20px">No education added yet</div>'; return; }
+  el.innerHTML = list.map(e=>`
+    <div class="edu-card">
+      <div class="edu-main">
+        <h4>${e.degree_name||e.education_level_name||'Degree'}</h4>
+        <p>${e.institution_name}</p>
+        <p>${[e.stream_name||e.stream_code, e.start_year, e.end_year?'–'+e.end_year:e.is_current?'– Present':''].filter(Boolean).join(' ')}</p>
+        ${e.grade?`<p>Grade: ${e.grade}</p>`:''}
+      </div>
+      <div class="card-actions">
+        <button class="btn-sm-ghost" onclick="openEduModal(${JSON.stringify(JSON.stringify(e))})">Edit</button>
+        <button class="btn-sm-danger" onclick="deleteEducation(${e.education_id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function openEduModal(jsonStr) {
+  document.getElementById('edu-modal-title').textContent = jsonStr ? 'Edit Education' : 'Add Education';
+  document.getElementById('edu-edit-id').value='';
+  ['edu-institution','edu-stream','edu-degree','edu-grade'].forEach(id=>document.getElementById(id).value='');
+  ['edu-start','edu-end'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('edu-level').value='';
+  document.getElementById('edu-current').checked=false;
+  if (jsonStr) {
+    const e = JSON.parse(JSON.parse(jsonStr));
+    document.getElementById('edu-edit-id').value       = e.education_id;
+    document.getElementById('edu-institution').value   = e.institution_name||'';
+    document.getElementById('edu-level').value         = e.education_level||'';
+    document.getElementById('edu-stream').value        = e.stream_name||e.stream_code||'';
+    document.getElementById('edu-degree').value        = e.degree_name||'';
+    document.getElementById('edu-start').value         = e.start_year||'';
+    document.getElementById('edu-end').value           = e.end_year||'';
+    document.getElementById('edu-grade').value         = e.grade||'';
+    document.getElementById('edu-current').checked     = !!e.is_current;
+  }
+  openModal('modal-edu');
+}
+async function submitEducation() {
+  const editId = document.getElementById('edu-edit-id').value;
+  const body = {
+    institution_name: document.getElementById('edu-institution').value.trim(),
+    education_level:  document.getElementById('edu-level').value||undefined,
+    stream_code:      document.getElementById('edu-stream').value.trim()||undefined,
+    degree_name:      document.getElementById('edu-degree').value.trim()||undefined,
+    start_year:       document.getElementById('edu-start').value?parseInt(document.getElementById('edu-start').value):undefined,
+    end_year:         document.getElementById('edu-end').value?parseInt(document.getElementById('edu-end').value):undefined,
+    grade:            document.getElementById('edu-grade').value.trim()||undefined,
+    is_current:       document.getElementById('edu-current').checked,
+  };
+  if (!body.institution_name) { toast('Institution name is required','error'); return; }
+  try {
+    const url    = editId ? `/api/candidates/me/education/${editId}` : '/api/candidates/me/education';
+    const method = editId ? 'PATCH' : 'POST';
+    const res    = await fetch(url,{method,headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(body)});
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error||'Failed');
+    toast(editId?'Education updated!':'Education added!','success'); closeModal('modal-edu'); loadProfile();
+  } catch(e) { toast(e.message,'error'); }
+}
+async function deleteEducation(id) {
+  if (!confirm('Delete this education entry?')) return;
+  try {
+    await fetch(`/api/candidates/me/education/${id}`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});
+    toast('Deleted.','success'); loadProfile();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── Experience ──────────────────────────────────────────
+function renderExperience(list) {
+  const el = document.getElementById('exp-list');
+  if (!list.length) { el.innerHTML='<div class="empty-state" style="padding:20px">No experience added yet</div>'; return; }
+  const fmtMon = d => d?new Date(d).toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'';
+  el.innerHTML = list.map(e=>`
+    <div class="exp-card">
+      <div class="exp-main">
+        <h4>${e.job_title} ${e.is_current?'<span style="font-size:10px;background:var(--green-l);color:var(--green);padding:2px 7px;border-radius:10px;font-weight:700">Current</span>':''}</h4>
+        <p style="font-weight:600;color:var(--text2)">${e.company_name}</p>
+        <p>${[e.employment_type?.replace(/_/g,' '), fmtMon(e.start_date)+' – '+(e.is_current?'Present':fmtMon(e.end_date))].filter(Boolean).join(' · ')}</p>
+        ${e.description?`<p style="margin-top:6px;line-height:1.5">${e.description.length>180?e.description.slice(0,180)+'…':e.description}</p>`:''}
+      </div>
+      <div class="card-actions">
+        <button class="btn-sm-ghost" onclick="openExpModal(${JSON.stringify(JSON.stringify(e))})">Edit</button>
+        <button class="btn-sm-danger" onclick="deleteExperience(${e.experience_id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+function openExpModal(jsonStr) {
+  document.getElementById('exp-modal-title').textContent = jsonStr ? 'Edit Experience' : 'Add Work Experience';
+  document.getElementById('exp-edit-id').value='';
+  ['exp-company','exp-title','exp-location','exp-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('exp-emptype').value=''; document.getElementById('exp-current').checked=false;
+  document.getElementById('exp-start').value=''; document.getElementById('exp-end').value=''; document.getElementById('exp-end').disabled=false;
+  if (jsonStr) {
+    const e = JSON.parse(JSON.parse(jsonStr));
+    document.getElementById('exp-edit-id').value  = e.experience_id;
+    document.getElementById('exp-company').value  = e.company_name||'';
+    document.getElementById('exp-title').value    = e.job_title||'';
+    document.getElementById('exp-emptype').value  = e.employment_type||'';
+    document.getElementById('exp-location').value = e.city_id||'';
+    document.getElementById('exp-start').value    = e.start_date?e.start_date.slice(0,7):'';
+    document.getElementById('exp-end').value      = e.end_date?e.end_date.slice(0,7):'';
+    document.getElementById('exp-current').checked= !!e.is_current;
+    document.getElementById('exp-end').disabled   = !!e.is_current;
+    document.getElementById('exp-desc').value     = e.description||'';
+  }
+  openModal('modal-exp');
+}
+async function submitExperience() {
+  const editId = document.getElementById('exp-edit-id').value;
+  const body = {
+    company_name:    document.getElementById('exp-company').value.trim(),
+    job_title:       document.getElementById('exp-title').value.trim(),
+    employment_type: document.getElementById('exp-emptype').value||undefined,
+    start_date:      document.getElementById('exp-start').value||undefined,
+    end_date:        document.getElementById('exp-current').checked?undefined:document.getElementById('exp-end').value||undefined,
+    is_current:      document.getElementById('exp-current').checked,
+    description:     document.getElementById('exp-desc').value.trim()||undefined,
+  };
+  if (!body.company_name||!body.job_title) { toast('Company name and job title are required','error'); return; }
+  try {
+    const url    = editId ? `/api/candidates/me/experience/${editId}` : '/api/candidates/me/experience';
+    const method = editId ? 'PATCH' : 'POST';
+    const res    = await fetch(url,{method,headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},body:JSON.stringify(body)});
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error||'Failed');
+    toast(editId?'Experience updated!':'Experience added!','success'); closeModal('modal-exp'); loadProfile();
+  } catch(e) { toast(e.message,'error'); }
+}
+async function deleteExperience(id) {
+  if (!confirm('Delete this experience entry?')) return;
+  try {
+    await fetch(`/api/candidates/me/experience/${id}`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});
+    toast('Deleted.','success'); loadProfile();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── Resume ──────────────────────────────────────────
+function renderResumes(docs) {
+  const el = document.getElementById('resume-list');
+  el.innerHTML = docs.map(d=>`
+    <div class="resume-item">
+      <div>
+        <div class="ri-name">📎 ${d.file_name||'Resume'}</div>
+        <div class="ri-meta">${d.file_size_kb?d.file_size_kb+'KB · ':''} Uploaded ${new Date(d.uploaded_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${d.is_primary?'<span class="parse-badge completed">Primary</span>':''}
+        <button class="btn-sm-danger" onclick="deleteResume(${d.document_id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+async function handleResumeUpload(input) {
+  const file = input.files[0]; if (!file) return;
+  const zone = document.getElementById('resume-upload-zone');
+  zone.innerHTML='<div class="uz-icon">⏳</div><p>Uploading…</p>';
+  const form = new FormData(); form.append('resume',file);
+  try {
+    const res  = await fetch('/api/candidates/me/resume',{method:'POST',headers:{Authorization:`Bearer ${token}`},body:form});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error||'Upload failed');
+    toast('Resume uploaded! Parsing in progress…','success');
+    zone.innerHTML='<div class="uz-icon">📄</div><p><strong>Click to upload</strong> or drag &amp; drop your resume<br/><span style="font-size:11px">PDF or DOCX · Max 5 MB</span></p><input type="file" id="resume-file-input" accept=".pdf,.doc,.docx" style="display:none" onchange="handleResumeUpload(this)"/>';
+    if (data.parse_id) pollParseStatus(data.parse_id);
+    loadProfile();
+  } catch(e) {
+    toast(e.message,'error');
+    zone.innerHTML='<div class="uz-icon">📄</div><p><strong>Click to upload</strong> or drag &amp; drop your resume<br/><span style="font-size:11px">PDF or DOCX · Max 5 MB</span></p><input type="file" id="resume-file-input" accept=".pdf,.doc,.docx" style="display:none" onchange="handleResumeUpload(this)"/>';
+  }
+}
+
+async function pollParseStatus(parseId, attempts=0) {
+  if (attempts > 12) return; // give up after ~60s
+  try {
+    const res  = await fetch(`/api/candidates/me/parse-result/${parseId}`,{headers:{Authorization:`Bearer ${token}`}});
+    const data = await res.json();
+    const status = data.parse_result?.status;
+    if (status==='COMPLETED') { toast('Resume parsed! Profile may have been updated.','success'); loadProfile(); }
+    else if (status==='FAILED') { toast('Resume parsing failed. Please update your profile manually.','error'); }
+    else { setTimeout(()=>pollParseStatus(parseId,attempts+1),5000); }
+  } catch {}
+}
+
+async function deleteResume(docId) {
+  if (!confirm('Delete this resume?')) return;
+  try {
+    await fetch(`/api/candidates/me/resume/${docId}`,{method:'DELETE',headers:{Authorization:`Bearer ${token}`}});
+    toast('Resume deleted.','success'); loadProfile();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ── Shared HTML escape utility ────────────────────────────────────────────────
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════════
+// SKILL ASSESSMENTS TAB
+// ══════════════════════════════════════════════════════
+let _allAssessments = [];
+
+async function loadSkillAssessments() {
+  try {
+    // Fetch assessments + subscription in parallel
+    const [ad, sd] = await Promise.all([
+      apiRest('/api/quizzes/assessments'),
+      apiRest('/api/subscriptions/candidate/me'),
+    ]);
+
+    _allAssessments = ad.assessments || [];
+
+    // Render subscription bar
+    const sub = sd.subscription || {};
+    const planCode  = sub.plan_code || sd.plan_code || 'FREE';
+    const used      = sub.quiz_attempts_used || 0;
+    const limit     = sub.quiz_limit === -1 ? '∞' : (sub.quiz_limit || 3);
+    const periodEnd = sub.period_end ? new Date(sub.period_end).toLocaleDateString() : '–';
+    document.getElementById('sub-plan-label').textContent = (sub.plan_name || planCode) + ' Plan';
+    document.getElementById('sub-quota-label').textContent = limit === '∞' ? 'Unlimited quizzes' : `${limit} quizzes / month`;
+    document.getElementById('sub-used').textContent = used;
+    document.getElementById('sub-limit').textContent = limit;
+    document.getElementById('sub-period-end').textContent = periodEnd;
+
+    renderAssessGrid(_allAssessments);
+  } catch (e) {
+    document.getElementById('assessments-grid').innerHTML =
+      `<div class="empty-state"><p style="color:var(--red)">${e.message}</p></div>`;
+  }
+}
+
+function filterAssessments() {
+  const skillQ = (document.getElementById('assess-skill-q').value || '').toLowerCase();
+  const catQ   = (document.getElementById('assess-cat-q').value  || '').toLowerCase();
+  const filtered = _allAssessments.filter(a => {
+    const skillMatch = !skillQ || (a.skill_name || '').toLowerCase().includes(skillQ)
+                                || JSON.stringify(a.skill_tags||[]).toLowerCase().includes(skillQ);
+    const catMatch   = !catQ   || (a.skill_category || '').toLowerCase().includes(catQ);
+    return skillMatch && catMatch;
+  });
+  renderAssessGrid(filtered);
+}
+
+function renderAssessGrid(list) {
+  const grid = document.getElementById('assessments-grid');
+  if (!list.length) {
+    grid.innerHTML = '<div class="empty-state"><p>No skill assessments found.</p></div>';
+    return;
+  }
+  grid.innerHTML = list.map(a => renderAssessDiscoveryCard(a)).join('');
+}
+
+function renderAssessDiscoveryCard(a) {
+  const locked     = a.locked;
+  const bestScore  = a.best_score != null ? `Best: <strong>${a.best_score}%</strong>` : 'Not attempted yet';
+  const tierLabel  = { FREE: '', BASIC: 'BASIC+', PREMIUM: 'PREMIUM' }[a.access_tier] || '';
+  const diffColors = { EASY: '#059669', MEDIUM: '#d97706', HARD: '#dc2626', CASESTUDY: '#7c3aed' };
+  const diffColor  = diffColors[a.difficulty] || '#6b7280';
+  const skillTags  = [];
+  if (a.skill_name) skillTags.push(a.skill_name);
+  try { const tags = JSON.parse(a.skill_tags||'[]'); tags.forEach(t => { if(!skillTags.includes(t)) skillTags.push(t); }); } catch {}
+
+  return `
+    <div class="assess-card ${locked ? 'locked' : ''}">
+      ${a.access_tier !== 'FREE' ? `<span class="lock-ribbon">${tierLabel}</span>` : ''}
+      <div>
+        <div style="font-weight:700;font-size:14px;margin-bottom:4px">${escHtml(a.title)}</div>
+        <div style="font-size:11px;color:var(--muted)">${escHtml(a.chapter_name||'')} · ${escHtml(a.subject_name||'')}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:11px">
+        <span style="background:${diffColor}22;color:${diffColor};font-weight:700;padding:2px 9px;border-radius:20px">${a.difficulty||''}</span>
+        <span style="color:var(--muted)">${a.total_questions||0} questions</span>
+        <span style="color:var(--muted)">Pass: ${a.pass_percent||60}%</span>
+      </div>
+      <div class="prev-score">${bestScore} <span style="color:var(--muted)">· ${a.attempts_taken||0} attempt(s)</span></div>
+      <div>${skillTags.slice(0,4).map(t=>`<span class="skill-tag">${escHtml(t)}</span>`).join('')}</div>
+      ${locked
+        ? `<div style="font-size:11px;color:var(--yellow);font-weight:600;margin-top:4px">🔒 ${a.lock_reason}</div>
+           <button class="assess-start-btn" style="background:var(--yellow)" onclick="openUpgradeModal()">Unlock →</button>`
+        : `<button class="assess-start-btn" onclick="startSkillAssessment(${a.id},'${escHtml(a.title).replace(/'/g,"\\'")}')">Start Test →</button>`
+      }
+    </div>`;
+}
+
+async function startSkillAssessment(quizId, title) {
+  try {
+    // Store context so the result page can show the assessment modal
+    window._assessQuizId    = quizId;
+    window._assessQuizTitle = title;
+
+    // Open the quiz intro screen using the existing quiz-engine flow.
+    // openIntro expects a quiz object with id, total_questions, time_per_question, etc.
+    // We fetch the quiz metadata from /api/quizzes/assessments and pass it.
+    const quiz = (_allAssessments || []).find(a => a.id === quizId);
+    if (!quiz) { toast('Quiz not found.', 'error'); return; }
+    openIntro(quiz);   // shows the intro screen → user clicks "Begin Quiz" → beginQuiz() handles the rest
+  } catch (e) {
+    if (e.upgrade_required) {
+      toast(e.message || 'Plan upgrade required.', 'error');
+      openUpgradeModal();
+    } else {
+      toast(e.message || 'Could not start assessment.', 'error');
+    }
+  }
+}
+
+async function openUpgradeModal() {
+  openModal('modal-upgrade');
+  const grid = document.getElementById('plan-cards-grid');
+  try {
+    const data = await apiRest('/api/subscriptions/candidate-plans');
+    const plans = data.plans || [];
+    // Also fetch current plan
+    const sd = await apiRest('/api/subscriptions/candidate/me').catch(() => ({}));
+    const current = sd.subscription?.plan_code || sd.plan_code || 'FREE';
+
+    grid.innerHTML = plans.map(p => {
+      const isCurrent = p.plan_code === current;
+      const feats = JSON.parse(p.features || '[]');
+      const limitLabel = p.quiz_limit === -1 ? 'Unlimited' : p.quiz_limit + '/month';
+      return `
+        <div class="plan-card ${isCurrent ? 'current' : ''}" onclick="selectPlan('${p.plan_code}')">
+          <div style="font-weight:800;font-size:16px">${p.plan_name}</div>
+          <div class="plan-price">${p.price_inr > 0 ? '₹' + p.price_inr + '/mo' : 'Free'}</div>
+          <div class="plan-limit">${limitLabel} quiz attempts</div>
+          <ul>${feats.map(f => `<li>${escHtml(f)}</li>`).join('')}</ul>
+          ${isCurrent ? '<div style="margin-top:10px;font-size:11px;color:var(--green);font-weight:700">✔ Current Plan</div>' :
+            '<button style="margin-top:12px;padding:8px 20px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer">Select</button>'}
+        </div>`;
+    }).join('');
+  } catch (e) {
+    grid.innerHTML = `<div style="color:var(--red);font-size:13px">${e.message}</div>`;
+  }
+}
+
+async function selectPlan(planCode) {
+  const btn = document.querySelector(`[onclick="selectPlan('${planCode}')"]`);
+  if (btn) { btn.disabled = true; btn.textContent = 'Applying…'; }
+  try {
+    const data = await apiRest('/api/subscriptions/candidate/upgrade', {
+      method: 'POST',
+      body: JSON.stringify({ plan_code: planCode }),
+    });
+    closeModal('modal-upgrade');
+    toast(data.message || `Plan changed to ${planCode}!`, 'success');
+    // Refresh the subscription bar
+    loadSkillAssessments();
+  } catch (e) {
+    toast(e.message || 'Plan change failed.', 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Select'; }
+  }
+}
+
+function showAssessResult(attemptData) {
+  const a = attemptData.attempt;
+  const passed = a.passed;
+  document.getElementById('assess-result-title').textContent = escHtml(a.quiz_title) + ' — Result';
+  const skillBars = (attemptData.skill_breakdown || []).map(sb => `
+    <div class="skill-prof-row" style="margin-bottom:10px">
+      <span class="sp-name" title="${escHtml(sb.skill)}">${escHtml(sb.skill)}</span>
+      <div class="sp-track"><div class="sp-fill ${sb.percent >= 85 ? 'EXPERT' : sb.percent >= 70 ? 'ADVANCED' : sb.percent >= 50 ? 'INTERMEDIATE' : 'BEGINNER'}" style="width:${sb.percent}%"></div></div>
+      <span style="font-size:11px;color:var(--muted);width:36px;text-align:right">${sb.percent}%</span>
+    </div>`).join('');
+
+  document.getElementById('assess-result-body').innerHTML = `
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:48px;font-weight:900;color:${passed?'var(--green)':'var(--red)'}">${a.score_percent}%</div>
+      <div style="font-size:15px;font-weight:700;color:${passed?'var(--green)':'var(--red)'};margin-top:4px">${passed ? '✔ Passed' : '✘ Not Passed'}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">${a.marks_obtained}/${a.total_marks} correct · Pass mark: ${a.pass_percent}%</div>
+    </div>
+    ${skillBars ? `<h4 style="font-size:13px;font-weight:700;margin-bottom:12px">Skill Breakdown</h4>${skillBars}` : ''}
+    <p style="font-size:11px;color:var(--muted);margin-top:16px;text-align:center">Your skill profile has been updated and is now visible to employers.</p>`;
+
+  openModal('modal-assess-result');
+  // Refresh tab in background
+  loadSkillAssessments();
+}
+
+// Helper to call our API (REST-style, full URL) and handle errors as thrown objects
+// Different from the existing apiFetch(method, path, body) used by the quiz engine
+async function apiRest(url, opts = {}) {
+  const res = await fetch(url, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(opts.headers||{}) },
+  });
+  const json = await res.json();
+  if (!res.ok) { const err = new Error(json.error || res.statusText); Object.assign(err, json); throw err; }
+  return json;
+}
+
+// Hook post-submit to show assessment result modal when in skill-assessment context
+const _origSubmitQuiz = typeof submitQuiz !== 'undefined' ? submitQuiz : null;
+function maybeShowAssessResult(data) {
+  if (window._assessQuizId && data && data.result) {
+    // Fetch full result for skill breakdown
+    apiRest(`/api/attempt/${data.result.attempt_id}/result`)
+      .then(r => showAssessResult(r))
+      .catch(() => {});
+    window._assessQuizId = null;
+  }
+}
+
+// ══════════════════════════════════════════════════════
+// CERTIFICATIONS
+// ══════════════════════════════════════════════════════
+let _certTypes = null;  // loaded once from master
+
+function fmtMonth(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+}
+function isCertExpired(expiryDate) {
+  if (!expiryDate) return false;
+  return new Date(expiryDate) < new Date();
+}
+
+function renderCertifications(list) {
+  const el = document.getElementById('cert-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state" style="padding:20px">No certifications added yet</div>';
+    return;
+  }
+  el.innerHTML = list.map(c => {
+    const expired  = isCertExpired(c.expiry_date);
+    const dateStr  = [
+      c.issued_date  ? `Issued ${fmtMonth(c.issued_date)}` : '',
+      c.expiry_date  ? `· Expires ${fmtMonth(c.expiry_date)}` : '· No Expiry',
+    ].filter(Boolean).join(' ');
+    return `<div class="cert-card">
+      <div class="cert-icon">🏆</div>
+      <div class="cert-main">
+        <h4 title="${escHtml(c.cert_name)}">${escHtml(c.cert_name)}</h4>
+        ${c.issuing_body ? `<div class="cert-issuer">${escHtml(c.issuing_body)}</div>` : ''}
+        <div class="cert-meta">
+          ${c.cert_type_name ? `<span class="cert-badge">${escHtml(c.cert_type_name)}</span>` : ''}
+          <span class="cert-date">${dateStr}</span>
+          ${expired ? `<span class="cert-expired">⚠ Expired</span>` : ''}
+          ${c.credential_id  ? `<span class="cert-id">ID: ${escHtml(c.credential_id)}</span>` : ''}
+          ${c.credential_url ? `<a class="cert-link" href="${escHtml(c.credential_url)}" target="_blank" rel="noopener">🔗 Verify</a>` : ''}
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="btn-sm-ghost" onclick="openCertModal(${JSON.stringify(JSON.stringify(c))})">Edit</button>
+        <button class="btn-sm-danger" onclick="deleteCert(${c.certification_id})">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function loadCertTypes() {
+  if (_certTypes) return;
+  try {
+    const r = await apiRest('/api/masters/certification_types');
+    _certTypes = r.records || [];
+    const sel = document.getElementById('cert-type');
+    if (sel) {
+      sel.innerHTML = '<option value="">Select type…</option>' +
+        _certTypes.map(t => `<option value="${t.cert_type_code}">${escHtml(t.cert_type_name)}</option>`).join('');
+    }
+  } catch {}
+}
+
+function toggleCertExpiry(cb) {
+  const expiryInput = document.getElementById('cert-expiry');
+  expiryInput.disabled = cb.checked;
+  if (cb.checked) expiryInput.value = '';
+}
+
+function openCertModal(jsonStr) {
+  document.getElementById('cert-modal-title').textContent = jsonStr ? 'Edit Certification' : 'Add Certification';
+  document.getElementById('cert-edit-id').value = '';
+  ['cert-name','cert-issuer','cert-cred-id','cert-cred-url'].forEach(id =>
+    document.getElementById(id).value = '');
+  ['cert-issued','cert-expiry'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('cert-type').value    = '';
+  document.getElementById('cert-no-expiry').checked = false;
+  document.getElementById('cert-expiry').disabled   = false;
+
+  if (jsonStr) {
+    const c = JSON.parse(JSON.parse(jsonStr));
+    document.getElementById('cert-edit-id').value    = c.certification_id;
+    document.getElementById('cert-name').value       = c.cert_name || '';
+    document.getElementById('cert-type').value       = c.cert_type_code || '';
+    document.getElementById('cert-issuer').value     = c.issuing_body || '';
+    document.getElementById('cert-cred-id').value    = c.credential_id || '';
+    document.getElementById('cert-cred-url').value   = c.credential_url || '';
+    // Convert full date → YYYY-MM for month input
+    if (c.issued_date)
+      document.getElementById('cert-issued').value = c.issued_date.slice(0, 7);
+    if (c.expiry_date) {
+      document.getElementById('cert-expiry').value = c.expiry_date.slice(0, 7);
+    } else {
+      document.getElementById('cert-no-expiry').checked = true;
+      document.getElementById('cert-expiry').disabled   = true;
+    }
+  }
+
+  loadCertTypes();   // ensure dropdown is populated
+  openModal('modal-cert');
+}
+
+async function submitCert() {
+  const editId  = document.getElementById('cert-edit-id').value;
+  const name    = document.getElementById('cert-name').value.trim();
+  if (!name) { toast('Certification name is required.', 'error'); return; }
+
+  const issuedRaw = document.getElementById('cert-issued').value;   // "2022-03"
+  const expiryRaw = document.getElementById('cert-expiry').value;
+  const noExpiry  = document.getElementById('cert-no-expiry').checked;
+
+  const body = {
+    cert_name:      name,
+    cert_type_code: document.getElementById('cert-type').value    || undefined,
+    issuing_body:   document.getElementById('cert-issuer').value.trim() || undefined,
+    issued_date:    issuedRaw ? issuedRaw + '-01' : undefined,   // first of month
+    expiry_date:    (!noExpiry && expiryRaw) ? expiryRaw + '-01' : null,
+    credential_id:  document.getElementById('cert-cred-id').value.trim()  || undefined,
+    credential_url: document.getElementById('cert-cred-url').value.trim() || undefined,
+  };
+
+  try {
+    const url    = editId
+      ? `/api/candidates/me/certifications/${editId}`
+      : '/api/candidates/me/certifications';
+    const method = editId ? 'PATCH' : 'POST';
+    await apiRest(url, { method, body: JSON.stringify(body) });
+    toast(editId ? 'Certification updated!' : 'Certification added!', 'success');
+    closeModal('modal-cert');
+    loadProfile();
+  } catch(e) { toast(e.message || 'Save failed.', 'error'); }
+}
+
+async function deleteCert(id) {
+  if (!confirm('Delete this certification?')) return;
+  try {
+    await apiRest(`/api/candidates/me/certifications/${id}`, { method: 'DELETE' });
+    toast('Certification deleted.', 'success');
+    loadProfile();
+  } catch(e) { toast(e.message || 'Delete failed.', 'error'); }
+}
+
+// ══════════════════════════════════════════════════════
+// JOB PREFERENCES
+// ══════════════════════════════════════════════════════
+let _prefSelLocs   = [];   // [{city_id, city_name, country}]
+let _prefSelInds   = [];   // [{industry_code, industry_name}]
+let _prefSelFns    = [];   // [{function_code, function_name}]
+let _allIndustries = null; // loaded once
+let _allFunctions  = null; // loaded once
+let _prefCityTmr   = null;
+let _prefIndTmr    = null;
+let _prefFnTmr     = null;
+
+async function loadPreferences() {
+  try {
+    // Load master lists once (needed for search dropdowns)
+    if (!_allIndustries) {
+      const r = await apiRest('/api/masters/industries');
+      _allIndustries = r.records || [];
+    }
+    if (!_allFunctions) {
+      const r = await apiRest('/api/masters/job_functions');
+      _allFunctions = r.records || [];
+    }
+
+    const pref = await apiRest('/api/candidates/me/preferences');
+
+    // ── Job Search Status ──
+    const status = pref.job_search_status || 'ACTIVELY_LOOKING';
+    const radio = document.querySelector(`input[name="pref-status"][value="${status}"]`);
+    if (radio) radio.checked = true;
+
+    // ── Work Mode ──
+    const wms = Array.isArray(pref.work_modes) ? pref.work_modes : [];
+    document.querySelectorAll('input[name="pref-wm"]').forEach(cb => {
+      cb.checked = wms.includes(cb.value);
+    });
+
+    // ── Employment Type ──
+    const ets = Array.isArray(pref.employment_types) ? pref.employment_types : [];
+    document.querySelectorAll('input[name="pref-et"]').forEach(cb => {
+      cb.checked = ets.includes(cb.value);
+    });
+
+    // ── Salary ──
+    document.getElementById('pref-min-sal').value = pref.min_salary_lpa != null ? pref.min_salary_lpa : '';
+    document.getElementById('pref-max-sal').value = pref.max_salary_lpa != null ? pref.max_salary_lpa : '';
+
+    // ── Notice Period ──
+    document.getElementById('pref-notice').value =
+      pref.notice_period_days != null ? String(pref.notice_period_days) : '';
+
+    // ── Relocate ──
+    document.getElementById('pref-relocate').checked = !!pref.willing_to_relocate;
+
+    // ── Locations ──
+    _prefSelLocs = (pref.preferred_locations_detail || []).filter(Boolean);
+    renderPrefLocTags();
+
+    // ── Industries ──
+    _prefSelInds = (pref.preferred_industries_detail || []).filter(Boolean);
+    renderPrefIndTags();
+
+    // ── Job Functions ──
+    _prefSelFns = (pref.preferred_functions_detail || []).filter(Boolean);
+    renderPrefFnTags();
+
+  } catch(e) {
+    // Silently skip — profile still loads even if preferences fail
+    console.warn('loadPreferences failed:', e.message);
+  }
+}
+
+async function savePreferences() {
+  const statusEl = document.querySelector('input[name="pref-status"]:checked');
+  const wms  = [...document.querySelectorAll('input[name="pref-wm"]:checked')].map(c => c.value);
+  const ets  = [...document.querySelectorAll('input[name="pref-et"]:checked')].map(c => c.value);
+  const minS = document.getElementById('pref-min-sal').value;
+  const maxS = document.getElementById('pref-max-sal').value;
+  const ntc  = document.getElementById('pref-notice').value;
+  const rel  = document.getElementById('pref-relocate').checked;
+
+  // Validate salary range
+  if (minS !== '' && maxS !== '' && parseFloat(minS) > parseFloat(maxS)) {
+    toast('Min salary cannot exceed max salary.', 'error'); return;
+  }
+
+  const body = {
+    job_search_status:    statusEl?.value || 'ACTIVELY_LOOKING',
+    work_modes:           wms,
+    employment_types:     ets,
+    preferred_locations:  _prefSelLocs.map(l => l.city_id),
+    preferred_industries: _prefSelInds.map(i => i.industry_code),
+    preferred_functions:  _prefSelFns.map(f => f.function_code),
+    min_salary_lpa:       minS !== '' ? parseFloat(minS) : null,
+    max_salary_lpa:       maxS !== '' ? parseFloat(maxS) : null,
+    notice_period_days:   ntc  !== '' ? parseInt(ntc)   : null,
+    willing_to_relocate:  rel,
+  };
+
+  try {
+    await apiRest('/api/candidates/me/preferences', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    });
+    toast('Job preferences saved!', 'success');
+  } catch(e) {
+    toast('Save failed: ' + (e.message || 'Unknown error'), 'error');
+  }
+}
+
+// ── Preferred Location search ────────────────────────────────────────────────
+function prefCitySearch(val) {
+  clearTimeout(_prefCityTmr);
+  const dd = document.getElementById('pref-loc-dd');
+  if (!val.trim()) { dd.style.display = 'none'; return; }
+  _prefCityTmr = setTimeout(async () => {
+    try {
+      const r = await apiRest(`/api/masters/cities/search?q=${encodeURIComponent(val)}&limit=8`);
+      const cities = (r.cities || []).filter(c => !_prefSelLocs.find(l => l.city_id == c.city_id));
+      if (!cities.length) { dd.style.display = 'none'; return; }
+      dd.innerHTML = cities.map(c =>
+        `<div class="pref-dd-item" onclick="addPrefLoc(${c.city_id},${JSON.stringify(c.city_name)},${JSON.stringify(c.country_name||'')})">
+          ${escHtml(c.city_name)}<div class="pref-dd-sub">${escHtml(c.country_name||'')}</div>
+        </div>`
+      ).join('');
+      dd.style.display = 'block';
+    } catch {}
+  }, 280);
+}
+
+function addPrefLoc(id, name, country) {
+  if (!_prefSelLocs.find(l => l.city_id == id))
+    _prefSelLocs.push({ city_id: id, city_name: name, country });
+  renderPrefLocTags();
+  document.getElementById('pref-loc-input').value = '';
+  document.getElementById('pref-loc-dd').style.display = 'none';
+}
+function removePrefLoc(id) {
+  _prefSelLocs = _prefSelLocs.filter(l => l.city_id != id);
+  renderPrefLocTags();
+}
+function renderPrefLocTags() {
+  document.getElementById('pref-loc-tags').innerHTML = _prefSelLocs.map(l =>
+    `<span class="pref-tag">${escHtml(l.city_name)}${l.country ? ', ' + escHtml(l.country) : ''}
+      <span class="rm" onclick="removePrefLoc(${l.city_id})">✕</span></span>`
+  ).join('');
+}
+
+// ── Preferred Industry search ─────────────────────────────────────────────────
+function prefIndSearch(val) {
+  clearTimeout(_prefIndTmr);
+  const dd = document.getElementById('pref-ind-dd');
+  if (!val.trim()) { dd.style.display = 'none'; return; }
+  _prefIndTmr = setTimeout(() => {
+    const q = val.toLowerCase();
+    const hits = (_allIndustries || [])
+      .filter(i => i.industry_name.toLowerCase().includes(q) &&
+                   !_prefSelInds.find(s => s.industry_code === i.industry_code))
+      .slice(0, 8);
+    if (!hits.length) { dd.style.display = 'none'; return; }
+    dd.innerHTML = hits.map(i =>
+      `<div class="pref-dd-item" onclick="addPrefInd(${JSON.stringify(i.industry_code)},${JSON.stringify(i.industry_name)})">
+        ${escHtml(i.industry_name)}</div>`
+    ).join('');
+    dd.style.display = 'block';
+  }, 200);
+}
+
+function addPrefInd(code, name) {
+  if (!_prefSelInds.find(i => i.industry_code === code))
+    _prefSelInds.push({ industry_code: code, industry_name: name });
+  renderPrefIndTags();
+  document.getElementById('pref-ind-input').value = '';
+  document.getElementById('pref-ind-dd').style.display = 'none';
+}
+function removePrefInd(code) {
+  _prefSelInds = _prefSelInds.filter(i => i.industry_code !== code);
+  renderPrefIndTags();
+}
+function renderPrefIndTags() {
+  document.getElementById('pref-ind-tags').innerHTML = _prefSelInds.map(i =>
+    `<span class="pref-tag">${escHtml(i.industry_name)}
+      <span class="rm" onclick="removePrefInd(${JSON.stringify(i.industry_code)})">✕</span></span>`
+  ).join('');
+}
+
+// ── Preferred Job Function search ─────────────────────────────────────────────
+function prefFnSearch(val) {
+  clearTimeout(_prefFnTmr);
+  const dd = document.getElementById('pref-fn-dd');
+  if (!val.trim()) { dd.style.display = 'none'; return; }
+  _prefFnTmr = setTimeout(() => {
+    const q = val.toLowerCase();
+    const hits = (_allFunctions || [])
+      .filter(f => (f.function_name||'').toLowerCase().includes(q) &&
+                   !_prefSelFns.find(s => s.function_code === f.function_code))
+      .slice(0, 8);
+    if (!hits.length) { dd.style.display = 'none'; return; }
+    dd.innerHTML = hits.map(f =>
+      `<div class="pref-dd-item" onclick="addPrefFn(${JSON.stringify(f.function_code)},${JSON.stringify(f.function_name)})">
+        ${escHtml(f.function_name)}</div>`
+    ).join('');
+    dd.style.display = 'block';
+  }, 200);
+}
+
+function addPrefFn(code, name) {
+  if (!_prefSelFns.find(f => f.function_code === code))
+    _prefSelFns.push({ function_code: code, function_name: name });
+  renderPrefFnTags();
+  document.getElementById('pref-fn-input').value = '';
+  document.getElementById('pref-fn-dd').style.display = 'none';
+}
+function removePrefFn(code) {
+  _prefSelFns = _prefSelFns.filter(f => f.function_code !== code);
+  renderPrefFnTags();
+}
+function renderPrefFnTags() {
+  document.getElementById('pref-fn-tags').innerHTML = _prefSelFns.map(f =>
+    `<span class="pref-tag">${escHtml(f.function_name)}
+      <span class="rm" onclick="removePrefFn(${JSON.stringify(f.function_code)})">✕</span></span>`
+  ).join('');
+}
+
+// Close pref dropdowns when clicking elsewhere
+document.addEventListener('click', e => {
+  if (!e.target.closest('#pref-loc-input') && !e.target.closest('#pref-loc-dd'))
+    { const d = document.getElementById('pref-loc-dd'); if (d) d.style.display = 'none'; }
+  if (!e.target.closest('#pref-ind-input') && !e.target.closest('#pref-ind-dd'))
+    { const d = document.getElementById('pref-ind-dd'); if (d) d.style.display = 'none'; }
+  if (!e.target.closest('#pref-fn-input')  && !e.target.closest('#pref-fn-dd'))
+    { const d = document.getElementById('pref-fn-dd');  if (d) d.style.display = 'none'; }
+});
+
+// ══════════════════════════════════════════════════════════════
+//  NOTIFICATION PREFERENCES
+// ══════════════════════════════════════════════════════════════
+let _notifPrefs = [];   // loaded state: [{ notif_type, label, description, email_enabled, inapp_enabled }]
+
+async function loadNotifPrefs() {
+  const container = document.getElementById('notif-pref-rows');
+  if (!container) return;
+  try {
+    const token = localStorage.getItem('quiz_student_token');
+    if (!token) return;
+    const res  = await fetch('/api/notifications/preferences', { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    _notifPrefs = data.preferences || [];
+    _renderNotifPrefRows(container);
+  } catch (e) {
+    console.warn('loadNotifPrefs:', e.message);
+    if (container) container.innerHTML = `<p style="color:#ef4444;font-size:13px;padding:12px 0">Could not load preferences. Please try again later.</p>`;
+  }
+}
+
+function _renderNotifPrefRows(container) {
+  if (!_notifPrefs.length) {
+    container.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:12px 0">No preferences found.</p>';
+    return;
+  }
+  container.innerHTML = _notifPrefs.map((p, i) => `
+    <div class="np-row">
+      <div>
+        <div class="np-label">${p.label}</div>
+        <div class="np-desc">${p.description}</div>
+      </div>
+      <div class="np-toggle-cell">
+        <label class="np-toggle" title="Email notifications for ${p.label}">
+          <input type="checkbox" id="np-email-${i}" data-type="${p.notif_type}" data-ch="email"
+            ${p.email_enabled ? 'checked' : ''} onchange="_notifPrefChanged(${i},'email',this.checked)">
+          <span class="np-slider"></span>
+        </label>
+      </div>
+      <div class="np-toggle-cell">
+        <label class="np-toggle" title="In-app notifications for ${p.label}">
+          <input type="checkbox" id="np-inapp-${i}" data-type="${p.notif_type}" data-ch="inapp"
+            ${p.inapp_enabled ? 'checked' : ''} onchange="_notifPrefChanged(${i},'inapp',this.checked)">
+          <span class="np-slider"></span>
+        </label>
+      </div>
+    </div>
+  `).join('');
+}
+
+function _notifPrefChanged(idx, channel, value) {
+  if (!_notifPrefs[idx]) return;
+  if (channel === 'email') _notifPrefs[idx].email_enabled = value;
+  else                      _notifPrefs[idx].inapp_enabled = value;
+}
+
+async function saveNotifPrefs() {
+  const btn = document.getElementById('notif-pref-save-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+  try {
+    const token = localStorage.getItem('quiz_student_token');
+    const res = await fetch('/api/notifications/preferences', {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body:    JSON.stringify({ preferences: _notifPrefs.map(p => ({
+        notif_type:    p.notif_type,
+        email_enabled: p.email_enabled,
+        inapp_enabled: p.inapp_enabled,
+      })) }),
+    });
+    if (!res.ok) { const d = await res.json(); throw new Error(d.error || `HTTP ${res.status}`); }
+    toast('Notification preferences saved!', 'success');
+  } catch (e) {
+    toast('Failed to save: ' + e.message, 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Save Preferences'; }
+  }
+}
 </script>
 </body>
 </html>

@@ -135,6 +135,137 @@ exports.deleteQuiz = async (req, res) => {
   }
 };
 
+// ── GET /api/quizzes/assessments  (candidate: skill-assessment quiz discovery) ─
+// Returns SKILL_VALIDATION + PUBLIC quizzes with candidate's prior score and lock status.
+exports.getSkillAssessments = async (req, res) => {
+  const user_id = req.user.id;
+  const { page = 1, limit = 20, skill, category } = req.query;
+  const offset = (parseInt(page) - 1) * parseInt(limit);
+
+  try {
+    // Get candidate + subscription info
+    const candRes = await pool.query(
+      `SELECT c.candidate_id, cs.plan_code, cs.quiz_attempts_used, cs.period_end,
+              cp.quiz_limit
+       FROM candidates c
+       LEFT JOIN candidate_subscriptions cs ON cs.candidate_id = c.candidate_id AND cs.status = 'ACTIVE'
+       LEFT JOIN candidate_plans cp         ON cp.plan_code    = cs.plan_code
+       WHERE c.user_id = $1`,
+      [user_id]
+    );
+    const candidate  = candRes.rows[0] || {};
+    const planCode   = candidate.plan_code || 'FREE';
+    const usedCount  = candidate.quiz_attempts_used || 0;
+    const quizLimit  = candidate.quiz_limit ?? 3;
+    const tierOrder  = { FREE: 0, BASIC: 1, PREMIUM: 2 };
+
+    // Build filter
+    const params  = [];
+    let   where   = `WHERE q.assessment_type = 'SKILL_VALIDATION'
+                       AND (q.visibility = 'PUBLIC' OR q.visibility IS NULL)
+                       AND (q.status IS NULL OR q.status = 'ACTIVE')`;
+
+    if (skill) {
+      params.push(`%${skill}%`);
+      where += ` AND sm.skill_name ILIKE $${params.length}`;
+    }
+    if (category) {
+      params.push(`%${category}%`);
+      where += ` AND sm.skill_category ILIKE $${params.length}`;
+    }
+
+    params.push(parseInt(limit), offset);
+
+    const quizRes = await pool.query(
+      `SELECT DISTINCT ON (q.id)
+              q.id, q.name AS title, q.difficulty_level AS difficulty,
+              q.pass_percent, q.time_per_question, q.total_questions,
+              q.access_tier, q.skill_tags,
+              c.name AS chapter_name, s.name AS subject_name,
+              sm.skill_name, sm.skill_category,
+              -- Candidate's best prior score for this quiz
+              (SELECT MAX(att.score_percent)
+               FROM attempts att
+               WHERE att.quiz_id = q.id AND att.user_id = $${params.length - 1}
+                 AND att.status = 'COMPLETED') AS best_score,
+              -- How many times taken
+              (SELECT COUNT(*)
+               FROM attempts att
+               WHERE att.quiz_id = q.id AND att.user_id = $${params.length - 1}
+                 AND att.status = 'COMPLETED') AS attempts_taken
+       FROM quizzes q
+       JOIN chapters      c  ON c.id = q.chapter_id
+       JOIN main_subjects s  ON s.id = c.main_subject_id
+       LEFT JOIN questions qs ON qs.quiz_id = q.id
+       LEFT JOIN skills_master sm ON sm.skill_id = qs.skill_id
+       ${where}
+       ORDER BY q.id, q.name
+       LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      [user_id, ...params]
+    );
+
+    // Annotate lock status
+    const rows = quizRes.rows.map(q => {
+      const requiredTierIdx = tierOrder[q.access_tier] ?? 0;
+      const candidateTierIdx = tierOrder[planCode] ?? 0;
+      const tierLocked = candidateTierIdx < requiredTierIdx;
+      const quotaLocked = !tierLocked && planCode !== 'PREMIUM' && quizLimit !== -1 && usedCount >= quizLimit;
+      return {
+        ...q,
+        locked: tierLocked || quotaLocked,
+        lock_reason: tierLocked
+          ? `Requires ${q.access_tier} plan`
+          : quotaLocked
+            ? 'Monthly quota reached'
+            : null,
+      };
+    });
+
+    res.json({
+      assessments: rows,
+      subscription: {
+        plan_code:   planCode,
+        used:        usedCount,
+        limit:       quizLimit,
+        period_end:  candidate.period_end || null,
+      },
+    });
+  } catch (err) {
+    console.error('getSkillAssessments error:', err.message);
+    res.status(500).json({ error: 'Server error.' });
+  }
+};
+
+// ── GET /api/quizzes/my-skill-scores  (candidate: per-skill proficiency) ──────
+exports.getMySkillScores = async (req, res) => {
+  const user_id = req.user.id;
+  try {
+    // Use vw_skill_scores to get best per-skill score across all attempts
+    const result = await pool.query(
+      `SELECT DISTINCT ON (vs.skill_id)
+              vs.skill_id, vs.skill_name, vs.skill_category,
+              vs.skill_score_percent, vs.proficiency_level,
+              vs.questions_attempted, vs.questions_correct,
+              vs.assessment_type,
+              vs.submitted_at AS last_assessed_at,
+              cs.proficiency AS profile_proficiency,
+              cs.years_exp
+       FROM vw_skill_scores vs
+       LEFT JOIN candidates c   ON c.user_id = $1
+       LEFT JOIN candidate_skills cs ON cs.candidate_id = c.candidate_id
+                                    AND cs.skill_id = vs.skill_id
+       WHERE vs.user_id = $1
+       ORDER BY vs.skill_id, vs.submitted_at DESC`,
+      [user_id]
+    );
+
+    res.json({ skill_scores: result.rows });
+  } catch (err) {
+    console.error('getMySkillScores error:', err.message);
+    res.status(500).json({ error: 'Server error.' });
+  }
+};
+
 // ── DELETE /api/quizzes/:id/questions  (admin: clear questions before re-upload) ──
 exports.clearQuizQuestions = async (req, res) => {
   const { id } = req.params;

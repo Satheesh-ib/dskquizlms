@@ -1,0 +1,8 @@
+node_modules/
+.env
+uploads/resumes/
+uploads/employer_docs/
+uploads/logos/
+uploads/master_imports/
+*.log
+logs/

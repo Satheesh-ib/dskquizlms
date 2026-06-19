@@ -2,7 +2,7 @@ const express = require('express');
 const router  = express.Router();
 const multer  = require('multer');
 const path    = require('path');
-const { uploadExcel } = require('../controllers/uploadController');
+const { uploadExcel, downloadTemplate } = require('../controllers/uploadController');
 const { verifyToken, isAdmin } = require('../middleware/authMiddleware');
 
 // Store uploaded files in /uploads folder with original extension
@@ -26,6 +26,7 @@ const upload = multer({
   }
 });
 
-router.post('/questions', verifyToken, isAdmin, upload.single('file'), uploadExcel);
+router.post('/questions',    verifyToken, isAdmin, upload.single('file'), uploadExcel);
+router.get('/template',      verifyToken, isAdmin, downloadTemplate);
 
 module.exports = router;

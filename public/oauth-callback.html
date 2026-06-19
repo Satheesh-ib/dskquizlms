@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Signing you in…</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+         background:#f8fafc;display:flex;align-items:center;justify-content:center;
+         min-height:100vh;color:#1e293b}
+    .card{background:#fff;border-radius:16px;padding:40px 36px;text-align:center;
+          box-shadow:0 8px 40px rgba(0,0,0,.12);max-width:360px;width:90vw}
+    .spinner{width:44px;height:44px;border:3px solid #e2e8f0;
+             border-top-color:#1a56db;border-radius:50%;
+             animation:spin .8s linear infinite;margin:0 auto 20px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .logo{font-size:22px;font-weight:900;color:#1F3864;margin-bottom:24px}
+    .logo span{color:#1a56db}
+    h2{font-size:17px;font-weight:700;margin-bottom:8px}
+    p{font-size:13px;color:#64748b;margin-bottom:20px;line-height:1.5}
+    .err{color:#dc2626;background:#fef2f2;border-radius:8px;padding:12px 16px;
+         font-size:13px;margin-top:16px;text-align:left}
+    .btn{display:inline-block;margin-top:16px;padding:10px 24px;background:#1F3864;
+         color:#fff;border-radius:8px;font-size:13px;font-weight:700;
+         cursor:pointer;border:none;text-decoration:none}
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">DSK<span>Portal</span></div>
+  <div class="spinner" id="spinner"></div>
+  <h2 id="msg-title">Signing you in…</h2>
+  <p id="msg-body">Please wait while we complete your sign-in.</p>
+  <div id="err-box" class="err" style="display:none"></div>
+  <a id="retry-btn" class="btn" href="#" style="display:none" onclick="window.close()">Close and try again</a>
+</div>
+
+<script>
+(function () {
+  const params  = new URLSearchParams(window.location.search);
+  const token   = params.get('token');
+  const portal  = params.get('portal') || 'candidate';
+  const errMsg  = params.get('error');
+
+  if (errMsg) {
+    // ── Error path ──────────────────────────────────────────────────────────
+    document.getElementById('spinner').style.display    = 'none';
+    document.getElementById('msg-title').textContent    = 'Sign-in failed';
+    document.getElementById('msg-body').textContent     = 'Something went wrong. Please close this window and try again.';
+    document.getElementById('err-box').textContent      = decodeURIComponent(errMsg);
+    document.getElementById('err-box').style.display    = 'block';
+    document.getElementById('retry-btn').style.display  = 'inline-block';
+
+    // Also notify opener so it can show the error
+    if (window.opener) {
+      try {
+        window.opener.postMessage(
+          { type: 'oauth_result', success: false, error: decodeURIComponent(errMsg), portal },
+          window.location.origin
+        );
+      } catch (_) {}
+    }
+    return;
+  }
+
+  if (!token) {
+    document.getElementById('spinner').style.display   = 'none';
+    document.getElementById('msg-title').textContent   = 'No token received';
+    document.getElementById('msg-body').textContent    = 'OAuth flow completed but no token was returned.';
+    document.getElementById('retry-btn').style.display = 'inline-block';
+    return;
+  }
+
+  // ── Success path ──────────────────────────────────────────────────────────
+  document.getElementById('msg-title').textContent = 'Signed in! Redirecting…';
+  document.getElementById('msg-body').textContent  = 'You can close this window if it does not close automatically.';
+
+  if (window.opener && !window.opener.closed) {
+    // Popup mode — post message to parent and close
+    try {
+      window.opener.postMessage(
+        { type: 'oauth_result', success: true, token, portal },
+        window.location.origin
+      );
+    } catch (_) {}
+    // Give the parent a moment to process, then close
+    setTimeout(() => window.close(), 600);
+  } else {
+    // Redirect mode (no opener — user opened this tab directly or popup was blocked)
+    localStorage.setItem('token', token);
+    const dest = portal === 'employer' ? '/employer' : '/';
+    window.location.replace(dest);
+  }
+}());
+</script>
+</body>
+</html>

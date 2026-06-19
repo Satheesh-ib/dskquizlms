@@ -1,0 +1,101 @@
+## Getting Google & LinkedIn OAuth Credentials
+
+---
+
+## 1. Google OAuth — Google Cloud Console
+
+**Step 1 — Create a project**
+1. Go to → **https://console.cloud.google.com/**
+2. Click the project dropdown (top left) → **New Project**
+3. Name it (e.g. `DSK Job Portal`) → **Create**
+
+**Step 2 — Enable Google+ API**
+1. In the left menu → **APIs & Services** → **Library**
+2. Search `Google People API` → click it → **Enable**
+
+**Step 3 — Create OAuth credentials**
+1. Left menu → **APIs & Services** → **Credentials**
+2. Click **+ Create Credentials** → **OAuth Client ID**
+3. If prompted to configure consent screen:
+   - User Type: **External** → Create
+   - Fill: App name (`DSK Job Portal`), User support email, Developer email → Save
+   - Scopes: click **Add or Remove Scopes** → add `email`, `profile` → Save
+   - Test users: add your own email → Save → **Back to Dashboard**
+4. Back to **Credentials** → **+ Create Credentials** → **OAuth Client ID**
+5. Application type: **Web application**
+6. Name: `DSK Job Portal Web`
+7. Under **Authorized redirect URIs** → click **Add URI**:
+   ```
+   http://localhost:5000/api/auth/google/callback
+   ```
+   (Also add your production URL when ready, e.g. `https://yourdomain.com/api/auth/google/callback`)
+8. Click **Create**
+9. A popup shows your **Client ID** and **Client Secret** — copy both
+
+---
+
+## 2. LinkedIn OAuth — LinkedIn Developer Portal
+
+**Step 1 — Create an app**
+1. Go to → **https://www.linkedin.com/developers/apps/new**
+2. Fill in:
+   - App name: `DSK Job Portal`
+   - LinkedIn Page: select your company page (or create one — required)
+   - App logo: upload any logo
+3. Check the legal agreement → **Create app**
+
+**Step 2 — Add the right product**
+1. Go to the **Products** tab
+2. Find **Sign In with LinkedIn using OpenID Connect** → click **Request access**
+3. It activates immediately (no review needed)
+
+**Step 3 — Get credentials & set redirect URL**
+1. Go to the **Auth** tab
+2. Copy the **Client ID** and **Client Secret**
+3. Under **OAuth 2.0 settings** → **Authorized redirect URLs** → **Add redirect URL**:
+   ```
+   http://localhost:5000/api/auth/linkedin/callback
+   ```
+4. Click **Update**
+
+---
+
+## 3. Update your `.env`
+
+Replace the placeholder values with your actual credentials — just paste them directly after the `=` with no quotes:
+
+```env
+GOOGLE_CLIENT_ID=123456789-abcdefg.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=GOCSPX-xxxxxxxxxxxxxxxxxxxxxxx
+
+LINKEDIN_CLIENT_ID=86xxxxxxxxxxxxxxxx
+LINKEDIN_CLIENT_SECRET=xxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+---
+
+## 4. Restart the server
+
+After saving `.env`:
+```bash
+cd C:\quiz-lms
+node server.js
+```
+
+You should now see in the console:
+```
+[Passport] Google OAuth ready
+[Passport] LinkedIn OAuth ready
+```
+
+instead of the disabled warnings.
+
+---
+
+## Quick Checklist
+
+| | Google | LinkedIn |
+|---|---|---|
+| Redirect URI added | `…/api/auth/google/callback` | `…/api/auth/linkedin/callback` |
+| Correct product | People API enabled | "Sign In with LinkedIn using OpenID Connect" |
+| Keys in `.env` | `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` | `LINKEDIN_CLIENT_ID` + `LINKEDIN_CLIENT_SECRET` |

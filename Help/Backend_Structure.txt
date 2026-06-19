@@ -99,8 +99,8 @@ The result:
 
 1️⃣Update total questions automatically
 Prevent Duplicate question upload
-Add Excel Validation before upload
-Build quiz attempt + scroring engine
+Next please Add Excel Validation before upload
+Please Build quiz attempt + scroring engine next
 
 
 1️⃣ User Registration & Login (JWT based)
