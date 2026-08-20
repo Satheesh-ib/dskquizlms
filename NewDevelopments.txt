@@ -1,0 +1,15 @@
+Whether employer portal is ready in existing code.Also there should be a facility to reset password by the user and deleting user accounts by admin. In admin panel, employer user can't be generated. can you amend these
+
+Create acccount in employer login page is not active. Can you check
+
+Please look into the following issues:
+1. Employer Portal
+I Created an Employer from Admin. I was not able to login to that account.
+The Employer registration from the Employer Portal is not possible.
+Check any issues in backend and frontend of employer portal.
+
+2. Admin and Super Admin
+The Admin and Super Admin should have access to all services in all the portals. The admin login is working only in one portal.
+3.Forgot Password
+In case of forgot password email is receiving by the user. But the password updated is not working. Seems the password updated is not communicated to the database automatically.
+

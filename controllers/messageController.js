@@ -2,8 +2,9 @@
 const pool = require('../config/db');
 
 // ── Roles that count as "employer side" ──────────────────────────────────────
-const EMPLOYER_ROLES = ['EMPLOYER_ADMIN','RECRUITER','HIRING_MANAGER','INTERVIEWER','PLATFORM_ADMIN'];
-const isEmployerRole = r => EMPLOYER_ROLES.includes(r);
+const EMPLOYER_ROLES   = ['EMPLOYER_ADMIN','RECRUITER','HIRING_MANAGER','INTERVIEWER','PLATFORM_ADMIN'];
+const SUPER_ADMIN_ROLE = 'SUPER_ADMIN';
+const isEmployerRole   = r => EMPLOYER_ROLES.includes(r) || r === SUPER_ADMIN_ROLE;
 
 // ── Shared: verify caller has access to this application ─────────────────────
 // Returns { application_id, candidate_id, job employer_id } or throws.
@@ -22,7 +23,7 @@ async function assertAccess(applicationId, user) {
 
   const app = r.rows[0];
 
-  if (user.role_extended === 'PLATFORM_ADMIN') return app;  // full access
+  if (user.role_extended === 'SUPER_ADMIN' || user.role_extended === 'PLATFORM_ADMIN') return app;
 
   if (user.role_extended === 'CANDIDATE') {
     // Candidate must own this application (cast both to int — DB returns bigint as string)
@@ -150,13 +151,12 @@ const getUnreadCounts = async (req, res) => {
     } else if (isEmployerRole(req.user.role_extended)) {
       // Employer side: count unread on their employer's applications (messages from candidates)
       const empId = req.user.employer_id;
-      if (!empId && req.user.role_extended !== 'PLATFORM_ADMIN')
+      const isFullAdmin = req.user.role_extended === 'SUPER_ADMIN' || req.user.role_extended === 'PLATFORM_ADMIN';
+      if (!empId && !isFullAdmin)
         return res.json({ counts: [] });
 
-      const empFilter = req.user.role_extended === 'PLATFORM_ADMIN'
-        ? '' : 'AND j.employer_id = $2';
-      const params = req.user.role_extended === 'PLATFORM_ADMIN'
-        ? [req.user.id] : [req.user.id, empId];
+      const empFilter = isFullAdmin ? '' : 'AND j.employer_id = $2';
+      const params    = isFullAdmin ? [req.user.id] : [req.user.id, empId];
 
       const r = await pool.query(
         `SELECT m.application_id, COUNT(*) AS unread

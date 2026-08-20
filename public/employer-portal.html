@@ -50,15 +50,16 @@
        AUTH SCREENS
     ════════════════════════════════════════ */
     #screen-auth {
-      min-height: 100vh; align-items: center; justify-content: center;
+      min-height: 100vh; align-items: center; justify-content: flex-start;
       background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 40%, #2563eb 70%, #3b82f6 100%);
-      flex-direction: column; gap: 0; position: relative; overflow: hidden;
+      flex-direction: column; gap: 0; position: relative; overflow-x: hidden;
+      padding: 48px 20px 60px;
     }
     #screen-auth::before {
-      content: ''; position: absolute; inset: 0;
+      content: ''; position: fixed; inset: 0; pointer-events: none;
       background: radial-gradient(ellipse 80% 60% at 70% 30%, rgba(255,255,255,.07) 0%, transparent 70%);
     }
-    .auth-wrap { width: 460px; position: relative; z-index: 1; }
+    .auth-wrap { width: 100%; max-width: 460px; position: relative; z-index: 1; }
     .auth-brand { text-align: center; margin-bottom: 32px; }
     .auth-brand .logo { font-family: var(--head); font-size: 32px; font-weight: 800; color: #fff; letter-spacing: -.5px; }
     .auth-brand .logo span { color: rgba(255,255,255,.5); }
@@ -993,6 +994,30 @@
               <div class="f-group"><label>Contact Mobile / Phone</label><input type="tel" id="prof-contact-phone" placeholder="+91 98765 43210"/></div>
             </div>
           </div>
+
+          <!-- ── Account Security ── -->
+          <div class="card" style="margin-top:16px">
+            <div class="card-head"><h3>🔒 Account Security</h3></div>
+            <div class="card-body" style="padding:20px">
+              <p style="font-size:13px;color:var(--muted);margin-bottom:18px">Change the password for your personal login. This only affects your account, not other team members.</p>
+              <div class="f-row" style="max-width:540px">
+                <div class="f-group">
+                  <label>Current Password</label>
+                  <input type="password" id="ep-cur-pw" placeholder="Your current password" autocomplete="current-password"/>
+                </div>
+                <div class="f-group">
+                  <label>New Password</label>
+                  <input type="password" id="ep-new-pw" placeholder="Min 6 characters" autocomplete="new-password"/>
+                </div>
+              </div>
+              <div class="f-group" style="max-width:260px;margin-bottom:18px">
+                <label>Confirm New Password</label>
+                <input type="password" id="ep-confirm-pw" placeholder="Repeat new password" autocomplete="new-password"/>
+              </div>
+              <button id="ep-change-pw-btn" class="btn-primary" style="padding:10px 22px;font-size:13px" onclick="changePasswordEmployer()">Update Password</button>
+              <div id="ep-pw-msg" style="margin-top:12px;font-size:13px;min-height:18px"></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1844,11 +1869,18 @@ function startOAuth(provider, portal) {
   }, 600);
 }
 
+function showLoginErr(msg) {
+  const el = $('login-err');
+  el.textContent = msg;
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 async function doLogin() {
-  $('login-err').textContent = '';
-  const email = $('login-email').value.trim();
+  const errEl = $('login-err');
+  errEl.textContent = '';
+  const email    = $('login-email').value.trim();
   const password = $('login-pass').value;
-  if (!email || !password) { $('login-err').textContent = 'Email and password are required.'; return; }
+  if (!email || !password) { showLoginErr('Email and password are required.'); return; }
   try {
     // Use raw fetch so we can read email_not_verified flag from 403 response
     const res  = await fetch(API + '/auth/login', {
@@ -1858,21 +1890,33 @@ async function doLogin() {
     const data = await res.json();
     if (!res.ok) {
       if (data.email_not_verified) {
-        $('login-err').innerHTML = `${data.error} &nbsp;<a href="#" onclick="resendVerifEmail('${data.email || email}');return false;" style="color:#1a56db;font-weight:600;">Resend verification email</a>`;
+        errEl.innerHTML = `${data.error} &nbsp;<a href="#" onclick="resendVerifEmail('${data.email || email}');return false;" style="color:#1a56db;font-weight:600;">Resend verification email</a>`;
+        errEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } else {
-        $('login-err').textContent = data.error || 'Login failed.';
+        showLoginErr(data.error || 'Login failed.');
       }
       return;
     }
     const role = data.user?.role_extended || data.user?.role || '';
     const allowed = ['EMPLOYER_ADMIN','RECRUITER','HIRING_MANAGER','INTERVIEWER','PLATFORM_ADMIN','VERIFICATION_OPS','FINANCE_ADMIN','SUPPORT_USER'];
-    if (!allowed.includes(role)) { $('login-err').textContent = 'This portal is for employers. Candidates please use the main portal.'; return; }
+    if (!allowed.includes(role)) { showLoginErr('This portal is for employers. Candidates please use the main portal.'); return; }
     TOKEN = data.token;
-    ME = data.user;
+    ME    = data.user;
     localStorage.setItem('jp_token', TOKEN);
     localStorage.setItem('jp_me', JSON.stringify(ME));
-    await bootApp();
-  } catch (e) { $('login-err').textContent = e.message || 'Could not connect to server.'; }
+    try {
+      await bootApp();
+    } catch (bootErr) {
+      // bootApp crashed — go back to login with a clear message
+      console.error('bootApp error:', bootErr);
+      TOKEN = ''; ME = null;
+      localStorage.removeItem('jp_token'); localStorage.removeItem('jp_me');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $('screen-auth').classList.add('active');
+      switchAuthTab('login');
+      showLoginErr('Login succeeded but the portal failed to load: ' + (bootErr.message || 'unknown error') + '. Please try again or contact support.');
+    }
+  } catch (e) { showLoginErr(e.message || 'Could not connect to server. Is it running on port 5000?'); }
 }
 
 async function resendVerifEmail(emailAddr) {
@@ -1930,6 +1974,7 @@ function doLogout() {
   localStorage.removeItem('jp_me');
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   $('screen-auth').classList.add('active');
+  switchAuthTab('login');
 }
 
 // ═══════════════════════════════════════
@@ -1951,13 +1996,17 @@ async function bootApp() {
   try {
     const d = await api('/employers/me');
     EMPLOYER = d.employer;
-    const initLetter = initials(EMPLOYER.company_name);
-    $('co-avatar').textContent = initLetter;
-    $('co-name').textContent   = EMPLOYER.company_name;
-    $('co-plan').textContent   = EMPLOYER.plan_code ? EMPLOYER.plan_code + ' Plan' : 'Free Plan';
-    fillProfileForm();
-    renderVerifBanner(EMPLOYER);
-  } catch (e) { /* new employer */ }
+    if (EMPLOYER) {
+      const initLetter = initials(EMPLOYER.company_name || '?');
+      $('co-avatar').textContent = initLetter;
+      $('co-name').textContent   = EMPLOYER.company_name || 'My Company';
+      $('co-plan').textContent   = EMPLOYER.plan_code ? EMPLOYER.plan_code + ' Plan' : 'Free Plan';
+      fillProfileForm();
+      renderVerifBanner(EMPLOYER);
+    }
+  } catch (e) {
+    console.warn('Could not load employer profile:', e.message);
+  }
 
   // Load dashboard data
   await Promise.all([loadDashboard(), loadJobs()]);
@@ -4136,7 +4185,7 @@ function renderVerifBanner(employer) {
 
   const cfg = {
     PENDING:      { bg:'#fef9c3', border:'#fde68a', color:'#92400e', icon:'⏳', msg:'Your account is <strong>pending verification</strong>. Our team will review your registration soon. You can still explore the portal.' },
-    UNDER_REVIEW: { bg:'#eff6ff', border:'#bfdbfe', color:'#1d4ed8', icon:'🔍', msg:'Your account is currently <strong>under review</strong> by our team. We'll notify you once a decision is made.' },
+    UNDER_REVIEW: { bg:'#eff6ff', border:'#bfdbfe', color:'#1d4ed8', icon:'🔍', msg:'Your account is currently <strong>under review</strong> by our team. We will notify you once a decision is made.' },
     REJECTED:     { bg:'#fee2e2', border:'#fca5a5', color:'#dc2626', icon:'❌', msg:`Your verification was <strong>rejected</strong>. ${employer.rejection_reason ? '<br/><strong>Reason:</strong> ' + employer.rejection_reason : ''}<br/><span style="font-size:12px">Please update your documents in <a href="#" onclick="showPage('profile')" style="color:#dc2626;font-weight:700">Company Profile</a> and contact support to re-apply.</span>` },
   };
   const c = cfg[vs];
@@ -4826,6 +4875,34 @@ function exportAnCsv() {
   a.click();
   URL.revokeObjectURL(a.href);
   toast('CSV exported.', 'success');
+}
+
+// ── CHANGE PASSWORD (employer) ─────────────────────────────────────────────
+async function changePasswordEmployer() {
+  const curPw  = ($('ep-cur-pw')?.value     || '').trim();
+  const newPw  = ($('ep-new-pw')?.value     || '');
+  const confPw = ($('ep-confirm-pw')?.value || '');
+  const msgEl  = $('ep-pw-msg');
+  const btn    = $('ep-change-pw-btn');
+
+  const setMsg = (txt, ok) => {
+    if (msgEl) { msgEl.textContent = txt; msgEl.style.color = ok ? 'var(--green)' : 'var(--red)'; }
+  };
+
+  if (!curPw || !newPw || !confPw) { setMsg('Please fill in all three password fields.', false); return; }
+  if (newPw.length < 6)            { setMsg('New password must be at least 6 characters.', false); return; }
+  if (newPw !== confPw)            { setMsg('New passwords do not match.', false); return; }
+
+  btn.disabled = true; btn.textContent = 'Updating…';
+  try {
+    await api('/auth/change-password', { method: 'POST', body: { current_password: curPw, new_password: newPw } });
+    setMsg('Password updated successfully.', true);
+    $('ep-cur-pw').value = ''; $('ep-new-pw').value = ''; $('ep-confirm-pw').value = '';
+  } catch (e) {
+    setMsg(e.message || 'Failed to update password.', false);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Update Password';
+  }
 }
 
 (async () => {

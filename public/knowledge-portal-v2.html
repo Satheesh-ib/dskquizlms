@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Knowledge Portal</title>
+  <title>TalentX</title>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -549,8 +549,8 @@
 <div class="screen active" id="screen-login">
   <div class="login-wrap">
     <div class="login-brand">
-      <div class="logo">Knowledge<span>Portal</span></div>
-      <p>Knowledge Portal — Sign in to start learning</p>
+      <div class="logo">Talent<span>X</span></div>
+      <p>TalentX — Your career journey starts here</p>
     </div>
 
     <!-- Tab switcher -->
@@ -652,7 +652,7 @@
 <!-- ══════════════════ QUIZZES LIST ══════════════════ -->
 <div class="screen" id="screen-quizzes" style="flex-direction:column">
   <nav class="topnav">
-    <div class="topnav-brand">Knowledge<span>Portal</span></div>
+    <div class="topnav-brand">Talent<span>X</span></div>
     <div class="topnav-right">
       <div class="tab-nav">
         <button class="tab-btn active" data-tab="jobs"          onclick="showTab('jobs')">🔍 Jobs</button>
@@ -919,7 +919,7 @@
 
     <!-- Social links -->
     <div class="section-card">
-      <div class="section-head"><h3>Social &amp; Portfolio Links</h3><button class="btn-sm-outline" onclick="saveBasicInfo()">Save</button></div>
+      <div class="section-head"><h3>Social &amp; Portfolio Links</h3><div style="display:flex;gap:8px"><button class="btn-sm-outline" style="background:#0077b5;color:#fff;border-color:#0077b5" onclick="openModal('modal-linkedin-import')">📥 Import from LinkedIn</button><button class="btn-sm-outline" onclick="saveBasicInfo()">Save</button></div></div>
       <div class="section-body">
         <div class="f-group"><label>LinkedIn URL</label><input type="url" id="p-linkedin" placeholder="https://linkedin.com/in/username"/></div>
         <div class="f-group"><label>GitHub URL</label><input type="url" id="p-github" placeholder="https://github.com/username"/></div>
@@ -1149,6 +1149,36 @@
       </div>
     </div>
 
+    <!-- ── Change Password ── -->
+    <div class="section-card" style="margin-top:20px">
+      <div class="section-head">
+        <h3>🔒 Change Password</h3>
+      </div>
+      <div class="section-body" style="padding:20px">
+        <p style="font-size:13px;color:var(--text-muted,#6b7280);margin:0 0 18px">
+          Update the password you use to log in to this portal.
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px">
+          <div class="f-group">
+            <label>Current Password</label>
+            <input type="password" id="cp-cur-pw" placeholder="Your current password" autocomplete="current-password"/>
+          </div>
+          <div class="f-group">
+            <label>New Password</label>
+            <input type="password" id="cp-new-pw" placeholder="Min 6 characters" autocomplete="new-password"/>
+          </div>
+        </div>
+        <div class="f-group" style="max-width:252px;margin-top:4px">
+          <label>Confirm New Password</label>
+          <input type="password" id="cp-confirm-pw" placeholder="Repeat new password" autocomplete="new-password"/>
+        </div>
+        <div style="margin-top:14px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <button id="cp-btn" class="btn-primary" style="padding:10px 24px" onclick="changePasswordCandidate()">Update Password</button>
+          <span id="cp-msg" style="font-size:13px;min-height:18px"></span>
+        </div>
+      </div>
+    </div>
+
   </div>
 
 </div><!-- /screen-quizzes -->
@@ -1156,6 +1186,51 @@
 <!-- ══════════════ MODALS ══════════════ -->
 
 <!-- ADD SKILL -->
+<!-- ══ LINKEDIN IMPORT MODAL ══ -->
+<div class="modal-overlay" id="modal-linkedin-import">
+  <div class="modal-box" style="max-width:580px">
+    <div class="modal-hd">
+      <h2 style="display:flex;align-items:center;gap:8px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#0077b5"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        Import from LinkedIn
+      </h2>
+      <button class="modal-close-btn" onclick="closeLinkedInModal()">✕</button>
+    </div>
+    <div class="modal-bd">
+      <!-- Step 1: URL entry -->
+      <div id="li-step-url">
+        <div style="background:#e8f4fd;border:1px solid #0077b5;border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:13px;color:#00476b;line-height:1.7">
+          Enter your LinkedIn profile URL below. Our server will fetch and extract your profile details automatically — no copy-pasting needed.
+        </div>
+        <div class="f-group">
+          <label>Your LinkedIn Profile URL</label>
+          <input type="url" id="li-url-input" placeholder="https://linkedin.com/in/yourname"
+            style="font-size:14px"
+            onkeydown="if(event.key==='Enter') fetchLinkedInProfile()"/>
+        </div>
+        <div id="li-fetch-status" style="display:none;font-size:13px;color:var(--muted);margin-top:8px;display:flex;align-items:center;gap:8px"></div>
+      </div>
+
+      <!-- Step 2: Preview extracted data (shown after fetch) -->
+      <div id="li-step-preview" style="display:none">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px">Extracted Profile Data — review before applying</div>
+        <div id="li-preview-card" style="background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:18px;font-size:13px;line-height:1.9"></div>
+        <p style="font-size:11px;color:var(--muted);margin-top:10px">Only non-empty fields will be filled. Existing values won't be overwritten.</p>
+      </div>
+    </div>
+    <div class="modal-ft" id="li-footer-url">
+      <button class="btn-cancel" onclick="closeLinkedInModal()">Cancel</button>
+      <button class="btn-submit" id="li-fetch-btn" onclick="fetchLinkedInProfile()">
+        <span id="li-fetch-btn-txt">🔍 Fetch Profile</span>
+      </button>
+    </div>
+    <div class="modal-ft" id="li-footer-preview" style="display:none">
+      <button class="btn-cancel" onclick="liResetToUrl()">← Back</button>
+      <button class="btn-submit" onclick="applyLinkedInProfile()">✅ Apply to My Profile</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-add-skill">
   <div class="modal-box">
     <div class="modal-hd"><h2>Add Skill</h2><button class="modal-close-btn" onclick="closeModal('modal-add-skill')">✕</button></div>
@@ -1597,6 +1672,8 @@
 <div id="toast"></div>
 
 <script>
+const $ = id => document.getElementById(id);
+
 // ══════════════════════════════════════════════════════
 // CONFIG & STATE
 // ══════════════════════════════════════════════════════
@@ -1821,8 +1898,8 @@ async function doLogin() {
       return;
     }
     const role = data.user?.role_extended || data.user?.role || '';
-    const employerRoles = ['EMPLOYER_ADMIN','RECRUITER','HIRING_MANAGER','INTERVIEWER','PLATFORM_ADMIN','VERIFICATION_OPS','FINANCE_ADMIN','SUPPORT_USER'];
-    if (employerRoles.includes(role)) { errEl.textContent = 'Please use the Employer Portal for employer accounts.'; return; }
+    const employerOnlyRoles = ['EMPLOYER_ADMIN','RECRUITER','HIRING_MANAGER','INTERVIEWER'];
+    if (employerOnlyRoles.includes(role)) { errEl.textContent = 'Please use the Employer Portal for employer accounts.'; return; }
 
     token = data.token; currentUser = data.user;
     localStorage.setItem('quiz_student_token', token);
@@ -3710,6 +3787,136 @@ async function deleteResume(docId) {
   } catch(e) { toast(e.message,'error'); }
 }
 
+// ══════════════════════════════════════════════════════
+// LINKEDIN IMPORT  (backend-driven)
+// ══════════════════════════════════════════════════════
+let _liProfile = null; // holds data from last successful fetch
+
+function closeLinkedInModal() {
+  closeModal('modal-linkedin-import');
+  liResetToUrl();
+}
+
+function liResetToUrl() {
+  $('li-step-url').style.display     = 'block';
+  $('li-step-preview').style.display = 'none';
+  $('li-footer-url').style.display   = 'flex';
+  $('li-footer-preview').style.display = 'none';
+  $('li-fetch-status').style.display = 'none';
+  const btn = $('li-fetch-btn');
+  if (btn) { btn.disabled = false; $('li-fetch-btn-txt').textContent = '🔍 Fetch Profile'; }
+  _liProfile = null;
+}
+
+async function fetchLinkedInProfile() {
+  const url = ($('li-url-input')?.value || '').trim();
+  if (!url) { toast('Please enter your LinkedIn profile URL.', 'error'); return; }
+  if (!url.includes('linkedin.com/in/')) {
+    toast('URL must be a LinkedIn profile: linkedin.com/in/yourname', 'error'); return;
+  }
+
+  const btn    = $('li-fetch-btn');
+  const btnTxt = $('li-fetch-btn-txt');
+  const status = $('li-fetch-status');
+
+  btn.disabled     = true;
+  btnTxt.textContent = '⏳ Fetching…';
+  status.style.display = 'flex';
+  status.innerHTML = '<div class="loader" style="width:14px;height:14px;border-width:2px;margin:0"></div> Opening LinkedIn profile and extracting data…';
+
+  try {
+    const res  = await fetch('/api/candidates/me/linkedin-import', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body:    JSON.stringify({ profile_url: url }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to fetch profile.');
+
+    _liProfile = data.profile;
+    showLinkedInPreview(_liProfile);
+  } catch (err) {
+    status.innerHTML = `<span style="color:var(--red)">⚠️ ${escHtml(err.message)}</span>`;
+    btn.disabled     = false;
+    btnTxt.textContent = '🔍 Fetch Profile';
+  }
+}
+
+function showLinkedInPreview(p) {
+  // Switch to preview step
+  $('li-step-url').style.display      = 'none';
+  $('li-step-preview').style.display  = 'block';
+  $('li-footer-url').style.display    = 'none';
+  $('li-footer-preview').style.display= 'flex';
+
+  const row = (icon, label, val) =>
+    val ? `<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--border)">
+             <span style="min-width:120px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding-top:1px">${icon} ${label}</span>
+             <span style="color:var(--text);word-break:break-word">${escHtml(val)}</span>
+           </div>` : '';
+
+  const expRows = (p.experience || []).slice(0, 4).map(e =>
+    `<li style="margin-bottom:4px"><strong>${escHtml(e.title)}</strong> @ ${escHtml(e.company)}${e.duration ? ' · ' + escHtml(e.duration) : ''}</li>`
+  ).join('');
+
+  const eduRows = (p.education || []).slice(0, 3).map(e =>
+    `<li style="margin-bottom:4px">${escHtml(e.institution)}${e.degree ? ' — ' + escHtml(e.degree) : ''}</li>`
+  ).join('');
+
+  const skillTags = (p.skills || []).slice(0, 15).map(s =>
+    `<span style="background:var(--accent-l);color:var(--accent);padding:3px 10px;border-radius:20px;font-size:11px">${escHtml(s)}</span>`
+  ).join(' ');
+
+  $('li-preview-card').innerHTML = `
+    ${row('👤', 'Name',      p.name)}
+    ${row('💼', 'Headline',  p.headline)}
+    ${row('📍', 'Location',  p.location)}
+    ${row('📝', 'About',     p.about ? p.about.slice(0, 200) + (p.about.length > 200 ? '…' : '') : '')}
+    ${row('⏱', 'Experience', p.total_experience_years ? p.total_experience_years + ' years' : null)}
+    ${expRows ? `<div style="padding:6px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">💼 Work History</div>
+      <ul style="padding-left:16px;font-size:12px">${expRows}</ul></div>` : ''}
+    ${eduRows ? `<div style="padding:6px 0;border-bottom:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">🎓 Education</div>
+      <ul style="padding-left:16px;font-size:12px">${eduRows}</ul></div>` : ''}
+    ${skillTags ? `<div style="padding:8px 0">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">🛠 Skills Found</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${skillTags}</div></div>` : ''}
+  `;
+}
+
+function applyLinkedInProfile() {
+  if (!_liProfile) return;
+  const p = _liProfile;
+  const filled = [];
+
+  function fill(id, val) {
+    const el = $(id);
+    if (el && val && !el.value) { el.value = val; filled.push(el.labels?.[0]?.textContent?.trim() || id); }
+  }
+  function fillAlways(id, val) {
+    const el = $(id); if (el && val) { el.value = val; filled.push(el.labels?.[0]?.textContent?.trim() || id); }
+  }
+
+  fill('p-fname',     p.first_name);
+  fill('p-lname',     p.last_name);
+  fill('p-headline',  p.headline);
+  fill('p-bio',       p.about);
+  fill('p-exp-total', p.total_experience_years);
+  fillAlways('p-linkedin', p.profile_url);
+
+  closeLinkedInModal();
+
+  let msg = `Profile filled with ${filled.length} field(s) from LinkedIn.`;
+  if ((p.experience || []).length > 0)
+    msg += ` Add work history manually under Work Experience.`;
+  if ((p.skills || []).length > 0)
+    msg += ` Skills detected: ${p.skills.slice(0,5).join(', ')}${p.skills.length>5?' …':''} — add them via the Skills section.`;
+
+  toast(msg, 'success');
+  showTab('profile');
+}
+
 // ── Shared HTML escape utility ────────────────────────────────────────────────
 function escHtml(s) {
   if (!s) return '';
@@ -4372,6 +4579,36 @@ async function saveNotifPrefs() {
     toast('Failed to save: ' + e.message, 'error');
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = 'Save Preferences'; }
+  }
+}
+
+// ── CHANGE PASSWORD (candidate) ────────────────────────────────────────────
+async function changePasswordCandidate() {
+  const curPw  = (document.getElementById('cp-cur-pw')?.value     || '');
+  const newPw  = (document.getElementById('cp-new-pw')?.value     || '');
+  const confPw = (document.getElementById('cp-confirm-pw')?.value || '');
+  const msgEl  = document.getElementById('cp-msg');
+  const btn    = document.getElementById('cp-btn');
+
+  const setMsg = (txt, ok) => {
+    if (msgEl) { msgEl.textContent = txt; msgEl.style.color = ok ? '#059669' : '#dc2626'; }
+  };
+
+  if (!curPw || !newPw || !confPw) { setMsg('Please fill in all three fields.', false); return; }
+  if (newPw.length < 6)            { setMsg('New password must be at least 6 characters.', false); return; }
+  if (newPw !== confPw)            { setMsg('New passwords do not match.', false); return; }
+
+  btn.disabled = true; btn.textContent = 'Updating…';
+  try {
+    await apiFetch('POST', '/auth/change-password', { current_password: curPw, new_password: newPw });
+    setMsg('Password updated successfully.', true);
+    document.getElementById('cp-cur-pw').value     = '';
+    document.getElementById('cp-new-pw').value     = '';
+    document.getElementById('cp-confirm-pw').value = '';
+  } catch (e) {
+    setMsg(e.message || 'Failed to update password.', false);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Update Password';
   }
 }
 </script>

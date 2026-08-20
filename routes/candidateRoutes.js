@@ -10,6 +10,7 @@ const {
   searchCandidates, inviteToApply,
   listCertifications, addCertification, updateCertification, deleteCertification,
   getPreferences, upsertPreferences,
+  linkedinImport,
 } = require('../controllers/candidateController');
 const { verifyToken, isCandidate, isRecruiter, requireRole } = require('../middleware/authMiddleware');
 const { resumeUpload, handleMulterError } = require('../middleware/uploadMiddleware');
@@ -45,6 +46,7 @@ router.post('/me/resume',
 );
 router.get('/me/parse-result/:parse_id',      verifyToken, isCandidate, getParseResult);
 router.delete('/me/resume/:doc_id',           verifyToken, isCandidate, deleteResume);
+router.post('/me/linkedin-import',            verifyToken, isCandidate, linkedinImport);
 
 // ── Employer / Recruiter — candidate search & invite ─────────────────────────
 router.get('/search',

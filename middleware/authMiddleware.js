@@ -3,7 +3,8 @@ const jwt = require('jsonwebtoken');
 
 // ── All valid extended roles ──────────────────────────────────────────────────
 const ROLES = {
-  PLATFORM_ADMIN:   'PLATFORM_ADMIN',
+  SUPER_ADMIN:      'SUPER_ADMIN',      // highest tier — full access to everything
+  PLATFORM_ADMIN:   'PLATFORM_ADMIN',   // admin — all portals except SQL backup
   VERIFICATION_OPS: 'VERIFICATION_OPS',
   FINANCE_ADMIN:    'FINANCE_ADMIN',
   SUPPORT_USER:     'SUPPORT_USER',
@@ -14,7 +15,8 @@ const ROLES = {
   CANDIDATE:        'CANDIDATE',
 };
 
-const ADMIN_ROLES    = [ROLES.PLATFORM_ADMIN, ROLES.VERIFICATION_OPS, ROLES.FINANCE_ADMIN, ROLES.SUPPORT_USER];
+const SUPER_ADMIN_ROLE = ROLES.SUPER_ADMIN;
+const ADMIN_ROLES    = [ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN, ROLES.VERIFICATION_OPS, ROLES.FINANCE_ADMIN, ROLES.SUPPORT_USER];
 const EMPLOYER_ROLES = [ROLES.EMPLOYER_ADMIN, ROLES.RECRUITER, ROLES.HIRING_MANAGER, ROLES.INTERVIEWER];
 const RECRUITER_ROLES= [ROLES.EMPLOYER_ADMIN, ROLES.RECRUITER];
 
@@ -38,10 +40,14 @@ const verifyToken = (req, res, next) => {
   }
 };
 
+// ── SUPER_ADMIN short-circuit — passes every guard unconditionally ────────────
+const isSuperAdmin = (r) => r === SUPER_ADMIN_ROLE;
+
 // ── Role factory — preferred method for all new routes ───────────────────────
-// Usage: requireRole(['PLATFORM_ADMIN', 'RECRUITER'])
+// SUPER_ADMIN always passes regardless of the role list.
 const requireRole = (roles = []) => (req, res, next) => {
   const userRole = req.user?.role_extended || req.user?.role;
+  if (userRole === SUPER_ADMIN_ROLE) return next();
   if (!userRole || !roles.includes(userRole)) {
     return res.status(403).json({
       error: `Access denied. Required role(s): ${roles.join(', ')}.`
@@ -51,46 +57,53 @@ const requireRole = (roles = []) => (req, res, next) => {
 };
 
 // ── Legacy guards (backward-compat with existing quiz-lms routes) ────────────
-// isAdmin now accepts all platform-side roles
 const isAdmin = (req, res, next) => {
   const r = req.user?.role_extended;
   if (r && ADMIN_ROLES.includes(r)) return next();
-  // Legacy fallback
   if (req.user?.role === 'ADMIN') return next();
   return res.status(403).json({ error: 'Access denied. Admin role required.' });
 };
 
-// isStudent renamed isCandidate; old name kept as alias
+// SQL backup — SUPER_ADMIN only
+const isSuperAdminGuard = (req, res, next) => {
+  const r = req.user?.role_extended;
+  if (isSuperAdmin(r)) return next();
+  return res.status(403).json({ error: 'Access denied. Super Admin role required.' });
+};
+
 const isCandidate = (req, res, next) => {
   const r = req.user?.role_extended;
+  if (isSuperAdmin(r)) return next();
   if (r === ROLES.CANDIDATE) return next();
   if (req.user?.role === 'USER') return next();
   return res.status(403).json({ error: 'Access denied. Candidate role required.' });
 };
-const isStudent = isCandidate; // backward compat alias
+const isStudent = isCandidate;
 
 // ── New role guards ──────────────────────────────────────────────────────────
 const isEmployer = (req, res, next) => {
   const r = req.user?.role_extended;
+  if (isSuperAdmin(r)) return next();
   if (r && EMPLOYER_ROLES.includes(r)) return next();
   return res.status(403).json({ error: 'Access denied. Employer role required.' });
 };
 
 const isRecruiter = (req, res, next) => {
   const r = req.user?.role_extended;
+  if (isSuperAdmin(r)) return next();
   if (r && RECRUITER_ROLES.includes(r)) return next();
+  if (r && ADMIN_ROLES.includes(r))     return next();
   return res.status(403).json({ error: 'Access denied. Recruiter or Employer Admin role required.' });
 };
 
-const isPlatformAdmin = requireRole([ROLES.PLATFORM_ADMIN]);
-const isVerificationOps = requireRole([ROLES.PLATFORM_ADMIN, ROLES.VERIFICATION_OPS]);
-const isFinanceAdmin    = requireRole([ROLES.PLATFORM_ADMIN, ROLES.FINANCE_ADMIN]);
+const isPlatformAdmin    = requireRole([ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN]);
+const isVerificationOps  = requireRole([ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN, ROLES.VERIFICATION_OPS]);
+const isFinanceAdmin     = requireRole([ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN, ROLES.FINANCE_ADMIN]);
 
-// ── Employer scope guard — ensures user belongs to the requested employer ────
-// Use on routes like /api/employers/:employer_id/...
+// ── Employer scope guard ─────────────────────────────────────────────────────
 const requireEmployerScope = (req, res, next) => {
   const r = req.user?.role_extended;
-  if (r === ROLES.PLATFORM_ADMIN) return next();  // platform admin sees all
+  if (isSuperAdmin(r) || r === ROLES.PLATFORM_ADMIN) return next();
   if (!EMPLOYER_ROLES.includes(r)) {
     return res.status(403).json({ error: 'Access denied.' });
   }
@@ -103,11 +116,14 @@ const requireEmployerScope = (req, res, next) => {
 
 module.exports = {
   ROLES,
+  SUPER_ADMIN_ROLE,
+  ADMIN_ROLES,
   verifyToken,
   requireRole,
   isAdmin,
+  isSuperAdminGuard,
   isCandidate,
-  isStudent,        // alias
+  isStudent,
   isEmployer,
   isRecruiter,
   isPlatformAdmin,

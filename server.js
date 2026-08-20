@@ -119,7 +119,8 @@ app.use('/api/admin',        require('./routes/platformSettingsRoutes'));
 // ══════════════════════════════════════════════════════════════════════════════
 //  FRONTEND ROUTES
 // ══════════════════════════════════════════════════════════════════════════════
-app.get('/',                          (req, res) => res.sendFile(path.join(__dirname, 'public', 'knowledge-portal-v2.html')));
+app.get('/',                          (req, res) => res.sendFile(path.join(__dirname, 'public', 'landing.html')));
+app.get('/candidate',                 (req, res) => res.sendFile(path.join(__dirname, 'public', 'knowledge-portal-v2.html')));
 app.get('/student',                   (req, res) => res.sendFile(path.join(__dirname, 'public', 'knowledge-portal-v2.html')));
 app.get('/admin',                     (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin-dashboard-v4.html')));
 app.get('/employer',                  (req, res) => res.sendFile(path.join(__dirname, 'public', 'employer-portal.html')));

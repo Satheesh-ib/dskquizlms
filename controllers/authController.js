@@ -174,12 +174,14 @@ const registerEmployer = async (req, res) => {
     );
     const employer_id = empResult.rows[0].employer_id;
 
-    // Create subscription record
-    await client.query(
-      `INSERT INTO employer_subscriptions (employer_id, plan_id, start_date, status)
-       VALUES ($1, $2, CURRENT_DATE, 'ACTIVE')`,
-      [employer_id, freePlanId]
-    );
+    // Create subscription record (only if a FREE plan exists)
+    if (freePlanId) {
+      await client.query(
+        `INSERT INTO employer_subscriptions (employer_id, plan_id, start_date, status)
+         VALUES ($1, $2, CURRENT_DATE, 'ACTIVE')`,
+        [employer_id, freePlanId]
+      );
+    }
 
     const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const vToken          = genVerifyToken();
@@ -519,7 +521,7 @@ const resetPassword = async (req, res) => {
 
     await pool.query(
       `UPDATE users
-       SET password = $1, pw_reset_token = NULL, pw_reset_expires = NULL
+       SET password = $1, pw_reset_token = NULL, pw_reset_expires = NULL, email_verified = TRUE
        WHERE id = $2`,
       [hash, user.id]
     );
@@ -590,9 +592,138 @@ const verifyResetToken = async (req, res) => {
   }
 };
 
+// ── POST /api/auth/change-password  (authenticated — any logged-in user) ──────
+const changePassword = async (req, res) => {
+  const { current_password, new_password } = req.body;
+  if (!current_password || !new_password)
+    return res.status(400).json({ error: 'current_password and new_password are required.' });
+  if (new_password.length < 6)
+    return res.status(400).json({ error: 'New password must be at least 6 characters.' });
+  if (current_password === new_password)
+    return res.status(400).json({ error: 'New password must be different from the current password.' });
+
+  try {
+    const r = await pool.query('SELECT id, password FROM users WHERE id = $1 AND deleted_at IS NULL', [req.user.id]);
+    if (!r.rows[0]) return res.status(404).json({ error: 'User not found.' });
+
+    const isMatch = await bcrypt.compare(current_password, r.rows[0].password);
+    if (!isMatch) return res.status(401).json({ error: 'Current password is incorrect.' });
+
+    const hash = await bcrypt.hash(new_password, BCRYPT_ROUNDS);
+    await pool.query('UPDATE users SET password = $1 WHERE id = $2', [hash, req.user.id]);
+
+    res.json({ message: 'Password changed successfully.' });
+  } catch (err) {
+    console.error('changePassword error:', err.message);
+    res.status(500).json({ error: 'Server error.' });
+  }
+};
+
+// ── DELETE /api/auth/users/:id  (admin only — soft delete) ───────────────────
+const deleteUser = async (req, res) => {
+  const { id } = req.params;
+  if (parseInt(id) === req.user.id)
+    return res.status(400).json({ error: 'You cannot delete your own account.' });
+
+  try {
+    const r = await pool.query(
+      'SELECT id, name, role_extended FROM users WHERE id = $1 AND deleted_at IS NULL',
+      [id]
+    );
+    if (!r.rows[0]) return res.status(404).json({ error: 'User not found.' });
+
+    // Only SUPER_ADMIN can delete another admin-tier user
+    const targetRole = r.rows[0].role_extended;
+    const callerRole = req.user.role_extended;
+    const adminTier  = ['SUPER_ADMIN', 'PLATFORM_ADMIN', 'VERIFICATION_OPS', 'FINANCE_ADMIN', 'SUPPORT_USER'];
+    if (adminTier.includes(targetRole) && callerRole !== 'SUPER_ADMIN')
+      return res.status(403).json({ error: 'Only a Super Admin can delete an admin-tier user.' });
+
+    await pool.query('UPDATE users SET deleted_at = NOW() WHERE id = $1', [id]);
+    res.json({ message: `User "${r.rows[0].name}" has been deactivated.` });
+  } catch (err) {
+    console.error('deleteUser error:', err.message);
+    res.status(500).json({ error: 'Server error.' });
+  }
+};
+
+// ── POST /api/auth/admin-create-employer  (admin — creates employer + admin user)
+// Body: { company_name*, name*, email*, password*, phone?, industry_code?, company_size_code?, website? }
+const adminCreateEmployer = async (req, res) => {
+  const { company_name, name, email, password, phone, industry_code, company_size_code, website } = req.body;
+  if (!company_name || !name || !email || !password)
+    return res.status(400).json({ error: 'company_name, name, email and password are required.' });
+  if (password.length < 6)
+    return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const existing = await client.query('SELECT id FROM users WHERE email = $1', [email]);
+    if (existing.rows[0]) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: 'Email already registered.' });
+    }
+
+    // Find FREE plan
+    const planRes  = await client.query(`SELECT plan_id FROM subscription_plans WHERE plan_code='FREE' LIMIT 1`);
+    const freePlan = planRes.rows[0]?.plan_id || null;
+
+    // Create employer company record
+    const empRes = await client.query(
+      `INSERT INTO employers (company_name, industry_code, company_size_code, website,
+                              subscription_plan_id, verification_status, created_at)
+       VALUES ($1, $2, $3, $4, $5, 'PENDING', NOW())
+       RETURNING employer_id`,
+      [company_name, industry_code || null, company_size_code || null, website || null, freePlan]
+    );
+    const employer_id = empRes.rows[0].employer_id;
+
+    // Create subscription record
+    if (freePlan) {
+      await client.query(
+        `INSERT INTO employer_subscriptions (employer_id, plan_id, start_date, status)
+         VALUES ($1, $2, CURRENT_DATE, 'ACTIVE')`,
+        [employer_id, freePlan]
+      );
+    }
+
+    // Create the EMPLOYER_ADMIN user (pre-verified, no email verification step)
+    const hash  = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    const userRes = await client.query(
+      `INSERT INTO users (username, name, email, password, phone, role, role_extended, employer_id,
+                          email_verified, created_at)
+       VALUES ($1, $2, $3, $4, $5, 'ADMIN', 'EMPLOYER_ADMIN', $6, TRUE, NOW())
+       RETURNING id, name, email, role, role_extended, employer_id, created_at`,
+      [email, name, email, hash, phone || null, employer_id]
+    );
+
+    await client.query('COMMIT');
+
+    res.status(201).json({
+      message: `Employer account created for "${company_name}". User can log in immediately.`,
+      user:     userRes.rows[0],
+      employer: { employer_id, company_name },
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error('adminCreateEmployer error:', err.message, err.detail || '', err.constraint || '');
+    const msg = err.constraint === 'employers_industry_code_fkey'   ? 'Invalid industry code — please select from the dropdown.' :
+                err.constraint === 'employers_company_size_code_fkey' ? 'Invalid company size — please select from the dropdown.' :
+                err.code === '23505' ? 'Email already registered.' :
+                'Server error creating employer account.';
+    res.status(500).json({ error: msg });
+  } finally {
+    client.release();
+  }
+};
+
 module.exports = {
   register, registerCandidate, registerEmployer,
-  adminCreateUser, login, getMe, getAllUsers,
+  adminCreateUser, adminCreateEmployer,
+  login, getMe, getAllUsers,
+  changePassword, deleteUser,
   verifyEmail, resendVerification,
   forgotPassword, resetPassword, forgotUsername, verifyResetToken,
 };

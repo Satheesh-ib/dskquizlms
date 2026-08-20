@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DSK Sustainability Tech LLP — Job Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-dark:  #1a5c2e;
+      --green-mid:   #2d8a4e;
+      --green-light: #4cb87a;
+      --teal:        #2a9d8f;
+      --teal-light:  #48c7b8;
+      --gray-bg:     #f4f8f5;
+      --white:       #ffffff;
+      --text:        #1a2e22;
+      --text-muted:  #5a7363;
+      --border:      #d0e8da;
+      --shadow:      rgba(26, 92, 46, 0.12);
+    }
+
+    html, body {
+      min-height: 100vh;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--gray-bg);
+      color: var(--text);
+    }
+
+    /* ── BACKGROUND PATTERN ── */
+    body {
+      background-color: var(--gray-bg);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(45,138,78,.08) 0%, transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(42,157,143,.07) 0%, transparent 50%);
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 48px 24px 32px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    /* ── LOGO SVG ── */
+    .logo-wrap { width: 100px; height: 100px; filter: drop-shadow(0 6px 20px rgba(26,92,46,.22)); }
+
+    /* ── BRAND ── */
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(20px, 4vw, 28px);
+      font-weight: 800;
+      color: var(--green-dark);
+      letter-spacing: -.3px;
+      line-height: 1.15;
+    }
+    .brand-name span { color: var(--teal); }
+
+    .tagline {
+      font-size: clamp(12px, 2vw, 14px);
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ── PORTAL CARDS ── */
+    .cards {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 860px;
+      margin: 40px 0;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 44px 40px 40px;
+      flex: 1 1 340px;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      box-shadow: 0 4px 32px var(--shadow);
+      transition: transform .2s, box-shadow .2s, border-color .2s;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--green-mid), var(--teal-light));
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 12px 48px rgba(26,92,46,.18); border-color: var(--green-light); }
+    .card:hover::before { opacity: 1; }
+
+    .card-icon {
+      width: 72px; height: 72px;
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+    }
+    .card-icon.employer { background: linear-gradient(135deg, #e8f5ec 0%, #d0eddf 100%); }
+    .card-icon.candidate { background: linear-gradient(135deg, #e0f5f3 0%, #c8ede9 100%); }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      max-width: 280px;
+    }
+
+    .card-features {
+      list-style: none;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      margin: 4px 0;
+    }
+    .card-features li {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-features li::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green-light);
+      flex-shrink: 0;
+    }
+    .card.candidate .card-features li::before { background: var(--teal); }
+
+    .card-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+    }
+    .card-btn:hover { opacity: .88; transform: scale(.99); }
+    .card-btn:active { transform: scale(.97); }
+
+    .employer .card-btn {
+      background: linear-gradient(135deg, var(--green-mid) 0%, var(--green-dark) 100%);
+      color: #fff;
+    }
+    .candidate .card-btn {
+      background: linear-gradient(135deg, var(--teal) 0%, #1f7a70 100%);
+      color: #fff;
+    }
+
+    /* ── DIVIDER ── */
+    .or-divider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .4px;
+      gap: 12px;
+      padding: 8px 0;
+    }
+    .or-divider::before, .or-divider::after {
+      content: '';
+      width: 1px;
+      height: 60px;
+      background: var(--border);
+    }
+    @media (max-width: 760px) {
+      .or-divider { flex-direction: row; }
+      .or-divider::before, .or-divider::after { width: 60px; height: 1px; }
+      .cards { gap: 20px; }
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .footer-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .footer-logo-row svg { width: 28px; height: 28px; }
+    .footer-brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+    .footer-copy {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .header  { animation: fadeUp .5s ease both; }
+    .cards   { animation: fadeUp .5s .12s ease both; }
+    .footer  { animation: fadeUp .5s .22s ease both; }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header class="header">
+
+    <!-- LOGO -->
+    <div class="logo-wrap">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="circle-clip">
+            <circle cx="100" cy="100" r="88"/>
+          </clipPath>
+          <linearGradient id="border-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#2d8a4e"/>
+            <stop offset="50%"  stop-color="#4cb87a"/>
+            <stop offset="100%" stop-color="#b0cfc8"/>
+          </linearGradient>
+          <linearGradient id="left-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#1a5c2e"/>
+            <stop offset="100%" stop-color="#2d8a4e"/>
+          </linearGradient>
+          <linearGradient id="right-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%"   stop-color="#2a9d8f"/>
+            <stop offset="100%" stop-color="#48c7b8"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Outer ring -->
+        <circle cx="100" cy="100" r="96" fill="none" stroke="url(#border-grad)" stroke-width="7"/>
+
+        <!-- Leaf shape clipped to circle -->
+        <g clip-path="url(#circle-clip)">
+          <!-- Left half of leaf: dark green -->
+          <path d="M100 18 C60 35, 22 65, 22 110 C22 148, 58 178, 100 185 L100 18Z" fill="url(#left-grad)"/>
+          <!-- Right half of leaf: teal -->
+          <path d="M100 18 C140 35, 178 65, 178 110 C178 148, 142 178, 100 185 L100 18Z" fill="url(#right-grad)"/>
+        </g>
+
+        <!-- Circuit traces LEFT (white) -->
+        <g clip-path="url(#circle-clip)" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity=".75">
+          <!-- Horizontal lines -->
+          <line x1="38" y1="80"  x2="96" y2="80"/>
+          <line x1="30" y1="105" x2="96" y2="105"/>
+          <line x1="38" y1="130" x2="96" y2="130"/>
+          <!-- Vertical connectors -->
+          <line x1="55" y1="80"  x2="55" y2="105"/>
+          <line x1="75" y1="105" x2="75" y2="130"/>
+          <line x1="55" y1="130" x2="55" y2="150"/>
+          <line x1="45" y1="58"  x2="45" y2="80"/>
+          <!-- Elbow -->
+          <path d="M38 58 Q45 58 45 65" stroke="white" stroke-width="2.5" fill="none"/>
+        </g>
+        <!-- Circuit nodes LEFT -->
+        <g clip-path="url(#circle-clip)" fill="white" opacity=".9">
+          <circle cx="38" cy="80"  r="4.5"/>
+          <circle cx="55" cy="80"  r="3.5"/>
+          <circle cx="75" cy="80"  r="3.5"/>
+          <circle cx="30" cy="105" r="4.5"/>
+          <circle cx="55" cy="105" r="3.5"/>
+          <circle cx="75" cy="105" r="3.5"/>
+          <circle cx="38" cy="130" r="4.5"/>
+          <circle cx="55" cy="130" r="3.5"/>
+          <circle cx="55" cy="150" r="4"/>
+          <circle cx="45" cy="58"  r="3.5"/>
+        </g>
+
+        <!-- Stylised "S" RIGHT (white) -->
+        <g clip-path="url(#circle-clip)">
+          <path d="M128 80 C128 72, 118 66, 108 70 C100 73, 99 82, 106 87
+                   C112 91, 122 92, 124 100 C126 109, 118 117, 108 116
+                   C100 115, 96 108, 98 102"
+                fill="none" stroke="white" stroke-width="8" stroke-linecap="round" opacity=".92"/>
+        </g>
+
+        <!-- Circuit traces RIGHT (white) -->
+        <g clip-path="url(#circle-clip)" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" opacity=".6">
+          <line x1="104" y1="130" x2="155" y2="130"/>
+          <line x1="140" y1="130" x2="140" y2="148"/>
+          <line x1="104" y1="148" x2="160" y2="148"/>
+          <line x1="104" y1="60"  x2="145" y2="60"/>
+          <line x1="145" y1="60"  x2="145" y2="75"/>
+        </g>
+        <!-- Circuit nodes RIGHT -->
+        <g clip-path="url(#circle-clip)" fill="white" opacity=".8">
+          <circle cx="120" cy="130" r="3"/>
+          <circle cx="140" cy="130" r="3"/>
+          <circle cx="155" cy="130" r="3.5"/>
+          <circle cx="140" cy="148" r="3"/>
+          <circle cx="155" cy="148" r="3.5"/>
+          <circle cx="120" cy="60"  r="3"/>
+          <circle cx="145" cy="60"  r="3.5"/>
+          <circle cx="145" cy="75"  r="3"/>
+        </g>
+
+        <!-- Centre dividing line -->
+        <line x1="100" y1="18" x2="100" y2="185" stroke="white" stroke-width="1.5" opacity=".25" clip-path="url(#circle-clip)"/>
+      </svg>
+    </div>
+
+    <!-- COMPANY NAME & TAGLINE -->
+    <div>
+      <div class="brand-name">DSK Sustainability<span> Tech LLP</span></div>
+      <div class="tagline">Sustainable by Design, Knowledge by Core</div>
+    </div>
+
+  </header>
+
+  <!-- PORTAL CARDS -->
+  <main class="cards">
+
+    <!-- EMPLOYER -->
+    <a href="/employer" class="card employer">
+      <div class="card-icon employer">🏢</div>
+      <div class="card-title">Employer Portal</div>
+      <p class="card-desc">Post jobs, manage applications, schedule interviews, and build your dream team.</p>
+      <ul class="card-features">
+        <li>Post & manage job listings</li>
+        <li>Track applicant pipeline</li>
+        <li>Schedule interviews</li>
+        <li>Issue offer letters</li>
+      </ul>
+      <span class="card-btn">Employer Login →</span>
+    </a>
+
+    <!-- DIVIDER -->
+    <div class="or-divider">OR</div>
+
+    <!-- CANDIDATE -->
+    <a href="/candidate" class="card candidate">
+      <div class="card-icon candidate">🎓</div>
+      <div class="card-title">TalentX <span style="font-size:11px;font-weight:400;color:var(--text-muted)">(Candidate Portal)</span></div>
+      <p class="card-desc">Discover opportunities, build your profile, take assessments, and grow your career.</p>
+      <ul class="card-features">
+        <li>Browse & apply for jobs</li>
+        <li>Take skill assessments</li>
+        <li>Track application status</li>
+        <li>Manage your profile</li>
+      </ul>
+      <span class="card-btn">Candidate Login →</span>
+    </a>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-logo-row">
+      <!-- Mini logo -->
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="100" cy="100" r="96" fill="none" stroke="#2d8a4e" stroke-width="8"/>
+        <path d="M100 18 C60 35, 22 65, 22 110 C22 148, 58 178, 100 185 L100 18Z" fill="#1a5c2e"/>
+        <path d="M100 18 C140 35, 178 65, 178 110 C178 148, 142 178, 100 185 L100 18Z" fill="#2a9d8f"/>
+        <clipPath id="cc2"><circle cx="100" cy="100" r="88"/></clipPath>
+        <path d="M128 80 C128 72, 118 66, 108 70 C100 73, 99 82, 106 87 C112 91, 122 92, 124 100 C126 109, 118 117, 108 116 C100 115, 96 108, 98 102" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" clip-path="url(#cc2)"/>
+      </svg>
+      <span class="footer-brand">DSK Sustainability Tech LLP</span>
+    </div>
+    <div class="footer-copy">© 2026 DSK Sustainability Tech LLP. All rights reserved.</div>
+  </footer>
+
+</div>
+
+</body>
+</html>

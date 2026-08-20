@@ -4,7 +4,9 @@ const router   = express.Router();
 const passport = require('../config/passport');
 const {
   register, registerCandidate, registerEmployer,
-  adminCreateUser, login, getMe, getAllUsers,
+  adminCreateUser, adminCreateEmployer,
+  login, getMe, getAllUsers,
+  changePassword, deleteUser,
   verifyEmail, resendVerification,
   forgotPassword, resetPassword, forgotUsername, verifyResetToken,
 } = require('../controllers/authController');
@@ -26,10 +28,13 @@ router.get( '/verify-reset-token/:token',    verifyResetToken);
 
 // ── Authenticated ─────────────────────────────────────────────────────────────
 router.get('/me',                    verifyToken, getMe);
+router.post('/change-password',      verifyToken, changePassword);
 
 // ── Admin only ────────────────────────────────────────────────────────────────
-router.post('/admin-create',         verifyToken, isAdmin, adminCreateUser);
-router.get('/users',                 verifyToken, isAdmin, getAllUsers);
+router.post('/admin-create',                verifyToken, isAdmin, adminCreateUser);
+router.post('/admin-create-employer',       verifyToken, isAdmin, adminCreateEmployer);
+router.get('/users',                        verifyToken, isAdmin, getAllUsers);
+router.delete('/users/:id',                 verifyToken, isAdmin, deleteUser);
 
 // ── OAuth callback helper ─────────────────────────────────────────────────────
 // Builds the redirect URL for the oauth-callback page, encoding errors safely.

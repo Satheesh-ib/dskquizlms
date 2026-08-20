@@ -162,7 +162,7 @@ const publishJob = async (req, res) => {
     if (jobRes.rows.length === 0) return res.status(404).json({ error: 'Job not found.' });
 
     const job = jobRes.rows[0];
-    if (role !== 'PLATFORM_ADMIN' && job.employer_id !== employer_id)
+    if (role !== 'PLATFORM_ADMIN' && role !== 'SUPER_ADMIN' && job.employer_id !== employer_id)
       return res.status(403).json({ error: 'Access denied.' });
 
     const expiry = new Date();
@@ -271,7 +271,7 @@ const searchJobs = async (req, res) => {
   try {
     const params  = [];
     const clauses = [
-      `j.status = 'ACTIVE'`,
+      `j.status IN ('ACTIVE','PUBLISHED')`,
       `j.deleted_at IS NULL`,
       `(j.expiry_date IS NULL OR j.expiry_date >= CURRENT_DATE)`,
     ];
@@ -281,8 +281,15 @@ const searchJobs = async (req, res) => {
     const kw = (keyword || '').trim();
     if (kw) {
       params.push(kw);
-      kwParam = params.length;   // remember which $N holds the keyword
-      clauses.push(`j.search_vector @@ websearch_to_tsquery('english', $${kwParam})`);
+      kwParam = params.length;
+      // Full-text search OR fallback ILIKE on title/company so partial names always match
+      params.push(`%${kw}%`);
+      const likeParam = params.length;
+      clauses.push(
+        `(j.search_vector @@ websearch_to_tsquery('english', $${kwParam})
+          OR j.job_title ILIKE $${likeParam}
+          OR EXISTS (SELECT 1 FROM employers _e WHERE _e.employer_id = j.employer_id AND _e.company_name ILIKE $${likeParam}))`
+      );
     }
 
     if (city_id)         { params.push(city_id);         clauses.push(`j.city_id = $${params.length}`); }
@@ -377,35 +384,49 @@ const getSuggestions = async (req, res) => {
   const lim = Math.min(parseInt(limit) || 8, 20);
 
   try {
-    const [titles, companies] = await Promise.all([
-      // Distinct active job titles starting with the query
+    const [titles, companies, skills] = await Promise.all([
+      // Job titles containing the query (partial match)
       pool.query(
         `SELECT DISTINCT j.job_title AS value, 'title' AS type
          FROM jobs j
-         WHERE j.status = 'ACTIVE'
+         WHERE j.status IN ('ACTIVE','PUBLISHED')
            AND j.deleted_at IS NULL
            AND j.job_title ILIKE $1
          ORDER BY j.job_title
          LIMIT $2`,
-        [`${kw}%`, Math.ceil(lim * 0.65)]
+        [`%${kw}%`, Math.ceil(lim * 0.5)]
       ),
-      // Employer company names that have active jobs
+      // Company names containing the query (partial match)
       pool.query(
         `SELECT DISTINCT e.company_name AS value, 'company' AS type
          FROM employers e
          JOIN jobs j ON j.employer_id = e.employer_id
-         WHERE j.status = 'ACTIVE'
+         WHERE j.status IN ('ACTIVE','PUBLISHED')
            AND j.deleted_at IS NULL
            AND e.company_name ILIKE $1
          ORDER BY e.company_name
          LIMIT $2`,
-        [`${kw}%`, Math.ceil(lim * 0.4)]
+        [`%${kw}%`, Math.ceil(lim * 0.35)]
+      ),
+      // Skill names containing the query
+      pool.query(
+        `SELECT DISTINCT sm.skill_name AS value, 'skill' AS type
+         FROM skills_master sm
+         JOIN job_skills js ON js.skill_id = sm.skill_id
+         JOIN jobs j ON j.job_id = js.job_id
+         WHERE j.status IN ('ACTIVE','PUBLISHED')
+           AND j.deleted_at IS NULL
+           AND sm.skill_name ILIKE $1
+           AND sm.status = 'active'
+         ORDER BY sm.skill_name
+         LIMIT $2`,
+        [`%${kw}%`, Math.ceil(lim * 0.3)]
       ),
     ]);
 
     // Merge, deduplicate, cap
     const seen = new Set();
-    const suggestions = [...titles.rows, ...companies.rows]
+    const suggestions = [...titles.rows, ...companies.rows, ...skills.rows]
       .filter(r => { const k = r.type + r.value; if (seen.has(k)) return false; seen.add(k); return true; })
       .slice(0, lim);
 

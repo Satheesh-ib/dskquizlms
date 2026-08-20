@@ -164,10 +164,10 @@ async function parseResume({ candidate_id, document_id, parse_id, file_url, mime
     const confidence = computeConfidence(fields);
     const processingMs = Date.now() - startMs;
 
-    // Save parse result
+    // Save parse result — frontend polls for 'COMPLETED'
     await pool.query(
       `UPDATE parser_results SET
-         status = 'SUCCESS', confidence_score = $1, raw_text_length = $2,
+         status = 'COMPLETED', confidence_score = $1, raw_text_length = $2,
          fields_extracted = $3, processing_ms = $4
        WHERE parse_id = $5`,
       [confidence, rawText.length, JSON.stringify(fields), processingMs, parse_id]

@@ -335,25 +335,106 @@
 
     <!-- USERS -->
     <div class="page" id="page-users">
-      <div class="page-header"><div><h1>Users</h1><p>Manage accounts</p></div></div>
-      <div class="card" style="margin-bottom:20px">
-        <div class="card-header"><h2>Add New User</h2></div>
+      <div class="page-header"><div><h1>Users</h1><p>Manage platform accounts</p></div></div>
+
+      <!-- ── Tab bar ── -->
+      <div style="display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:20px">
+        <button id="utab-btn-platform" onclick="switchUserTab('platform')"
+          style="background:none;border:none;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);color:var(--accent);border-bottom:2px solid var(--accent);margin-bottom:-2px">
+          Platform / Quiz User
+        </button>
+        <button id="utab-btn-employer" onclick="switchUserTab('employer')"
+          style="background:none;border:none;padding:10px 20px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px">
+          Create Employer Account
+        </button>
+      </div>
+
+      <!-- ── Tab 1: Platform / Quiz User ── -->
+      <div id="utab-platform" class="card" style="margin-bottom:20px">
+        <div class="card-header"><h2>Add Platform / Quiz User</h2></div>
         <div class="card-body">
-          <div class="form-row">
-            <div class="f-group"><label>Full Name</label><input type="text" id="new-name" placeholder="e.g. Ramesh Kumar"/></div>
-            <div class="f-group"><label>Email</label><input type="email" id="new-email" placeholder="email@company.com"/></div>
+          <div class="form-row cols3">
+            <div class="f-group"><label>Full Name *</label><input type="text" id="new-name" placeholder="e.g. Ramesh Kumar"/></div>
+            <div class="f-group"><label>Email *</label><input type="email" id="new-email" placeholder="email@domain.com"/></div>
+            <div class="f-group"><label>Phone</label><input type="tel" id="new-phone" placeholder="+91 98765 43210"/></div>
           </div>
-          <div class="form-row">
-            <div class="f-group"><label>Password</label><input type="password" id="new-password" placeholder="Min 6 chars"/></div>
-            <div class="f-group"><label>Role</label>
-              <select id="new-role"><option value="USER">Student (USER)</option><option value="ADMIN">Admin (ADMIN)</option></select>
+          <div class="form-row cols3">
+            <div class="f-group"><label>Password *</label><input type="password" id="new-password" placeholder="Min 6 characters"/></div>
+            <div class="f-group"><label>Role *</label>
+              <select id="new-role-ext" onchange="onUserRoleChange()">
+                <option value="CANDIDATE">Candidate (Job Seeker)</option>
+                <optgroup label="── Platform Staff ──">
+                  <option value="PLATFORM_ADMIN">Platform Admin</option>
+                  <option value="VERIFICATION_OPS">Verification Ops</option>
+                  <option value="FINANCE_ADMIN">Finance Admin</option>
+                  <option value="SUPPORT_USER">Support User</option>
+                </optgroup>
+                <optgroup label="── Employer Team (needs Employer ID) ──">
+                  <option value="RECRUITER">Recruiter</option>
+                  <option value="HIRING_MANAGER">Hiring Manager</option>
+                  <option value="INTERVIEWER">Interviewer</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="f-group" id="employer-id-group" style="display:none">
+              <label>Employer ID <span style="color:var(--muted);font-size:10px">(required for employer roles)</span></label>
+              <input type="number" id="new-employer-id" placeholder="e.g. 12"/>
             </div>
           </div>
-          <button class="btn-sm" onclick="addUser()">Add User</button>
+          <button class="btn-sm" onclick="addUser()">+ Create User</button>
         </div>
       </div>
+
+      <!-- ── Tab 2: Create Employer Account ── -->
+      <div id="utab-employer" class="card" style="margin-bottom:20px;display:none">
+        <div class="card-header">
+          <h2>Create Employer Account</h2>
+          <span style="font-size:12px;color:var(--muted)">Creates company record + Employer Admin user in one step · Email pre-verified · No email sent</span>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:12px;padding:10px 14px;background:rgba(79,142,247,.08);border:1px solid rgba(79,142,247,.2);border-radius:8px;font-size:12px;color:var(--accent)">
+            ℹ️ Use this when setting up an employer directly (e.g. a corporate client). The user can log in immediately at <strong>/employer</strong>.
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Company Details</div>
+          <div class="form-row">
+            <div class="f-group"><label>Company Name *</label><input type="text" id="emp-company-name" placeholder="Acme Pvt Ltd"/></div>
+            <div class="f-group"><label>Website</label><input type="url" id="emp-website" placeholder="https://acme.com"/></div>
+          </div>
+          <div class="form-row">
+            <div class="f-group"><label>Industry</label><select id="emp-industry"><option value="">Select industry…</option></select></div>
+            <div class="f-group"><label>Company Size</label><select id="emp-size"><option value="">Select size…</option></select></div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 10px">Admin User Details</div>
+          <div class="form-row cols3">
+            <div class="f-group"><label>Admin Name *</label><input type="text" id="emp-name" placeholder="e.g. Priya Sharma"/></div>
+            <div class="f-group"><label>Admin Email *</label><input type="email" id="emp-email" placeholder="admin@acme.com"/></div>
+            <div class="f-group"><label>Phone</label><input type="tel" id="emp-phone" placeholder="+91 98765 43210"/></div>
+          </div>
+          <div class="form-row" style="max-width:50%">
+            <div class="f-group"><label>Password *</label><input type="password" id="emp-password" placeholder="Min 6 characters"/></div>
+          </div>
+          <button class="btn-sm success" onclick="createEmployerAccount()">🏢 Create Employer Account</button>
+        </div>
+      </div>
+
+      <!-- ── Users table ── -->
       <div class="card">
-        <div class="card-header"><h2>All Users</h2><button class="btn-sm ghost" onclick="loadUsers()">Refresh</button></div>
+        <div class="card-header">
+          <h2>All Users</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="user-filter-role" onchange="loadUsers()" style="padding:6px 10px;background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;font-family:var(--font);outline:none">
+              <option value="">All Roles</option>
+              <option value="CANDIDATE">Candidates</option>
+              <option value="PLATFORM_ADMIN">Platform Admin</option>
+              <option value="EMPLOYER_ADMIN">Employer Admin</option>
+              <option value="RECRUITER">Recruiter</option>
+              <option value="HIRING_MANAGER">Hiring Manager</option>
+              <option value="VERIFICATION_OPS">Verification Ops</option>
+              <option value="FINANCE_ADMIN">Finance Admin</option>
+            </select>
+            <button class="btn-sm ghost" onclick="loadUsers()">↺ Refresh</button>
+          </div>
+        </div>
         <div id="users-table"><div class="empty-state">Loading...</div></div>
       </div>
     </div>
@@ -511,7 +592,7 @@
           <button class="btn-sm success" onclick="downloadBackup('excel')">⬇ Download Excel Backup</button>
           <div id="excel-backup-status" style="margin-top:12px;font-size:12px;color:var(--muted)"></div>
         </div>
-        <div class="backup-card">
+        <div class="backup-card" id="sql-backup-card">
           <div class="b-icon">🗄️</div>
           <h3>SQL Database Backup</h3>
           <p>Runs <code style="color:var(--accent2)">pg_dump</code> and downloads a full SQL backup of your entire <strong>quizzapp</strong> database including all tables and data.</p>
@@ -1083,7 +1164,7 @@ async function doLogin() {
     const res  = await fetch(`${API}/auth/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, password: pass }) });
     const data = await res.json();
     if (!data.token) { errEl.textContent = data.error || 'Login failed.'; return; }
-    const adminRoles = ['PLATFORM_ADMIN','VERIFICATION_OPS','FINANCE_ADMIN','SUPPORT_USER'];
+    const adminRoles = ['SUPER_ADMIN','PLATFORM_ADMIN','VERIFICATION_OPS','FINANCE_ADMIN','SUPPORT_USER'];
     const isAdmin = data.user.role === 'ADMIN' || adminRoles.includes(data.user.role_extended);
     if (!isAdmin) { errEl.textContent = 'Access denied. Admin accounts only.'; return; }
     token = data.token; currentUser = data.user;
@@ -1104,7 +1185,14 @@ async function bootApp() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'flex';
   document.getElementById('user-name').textContent = currentUser.name;
-  document.querySelector('.sidebar-user .u-role').textContent = (currentUser.role_extended || currentUser.role || 'Admin').replace(/_/g,' ');
+  const roleLabel = (currentUser.role_extended || currentUser.role || 'Admin').replace(/_/g,' ');
+  document.querySelector('.sidebar-user .u-role').textContent = roleLabel;
+
+  // SQL backup is Super Admin only — hide card and nav for everyone else
+  const isSuperAdmin = currentUser.role_extended === 'SUPER_ADMIN';
+  const sqlCard = document.getElementById('sql-backup-card');
+  if (sqlCard) sqlCard.style.display = isSuperAdmin ? '' : 'none';
+
   showPage('dashboard');
 }
 
@@ -1175,30 +1263,171 @@ async function loadDashboard() {
 }
 
 // ── USERS ──────────────────────────────────────────────────────────────────
-async function loadUsers() {
+let _empDropdownsLoaded = false;
+async function loadEmpDropdowns() {
+  if (_empDropdownsLoaded) return;
   try {
-    const data = await api('GET','/auth/users');
-    document.getElementById('users-table').innerHTML = data.users.length ? `
-      <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Registered</th></tr></thead>
-      <tbody>${data.users.map(u=>`<tr>
-        <td style="color:var(--muted);font-family:var(--mono)">#${u.id}</td>
-        <td>${u.name}</td><td style="color:var(--muted)">${u.email}</td>
-        <td><span class="badge ${u.role}">${u.role}</span></td>
-        <td style="color:var(--muted);font-size:11px">${new Date(u.created_at).toLocaleDateString()}</td>
-      </tr>`).join('')}</tbody></table>` : '<div class="empty-state">No users.</div>';
-  } catch { toast('Failed to load users.','error'); }
+    const [indRes, sizeRes] = await Promise.all([
+      api('GET', '/masters/industries'),
+      api('GET', '/masters/company_sizes'),
+    ]);
+    const industries = indRes.records  || indRes.items  || [];
+    const sizes      = sizeRes.records || sizeRes.items || [];
+    const indSel  = document.getElementById('emp-industry');
+    const sizeSel = document.getElementById('emp-size');
+    if (indSel) {
+      indSel.innerHTML = '<option value="">Select industry…</option>';
+      industries.forEach(it => {
+        const o = document.createElement('option');
+        o.value = it.industry_code; o.textContent = `${it.industry_code} – ${it.industry_name}`;
+        indSel.appendChild(o);
+      });
+    }
+    if (sizeSel) {
+      sizeSel.innerHTML = '<option value="">Select size…</option>';
+      sizes.forEach(it => {
+        const o = document.createElement('option');
+        o.value = it.size_code; o.textContent = it.size_label;
+        sizeSel.appendChild(o);
+      });
+    }
+    _empDropdownsLoaded = true;
+  } catch (e) { console.warn('Could not load employer dropdowns:', e.message); }
+}
+
+function switchUserTab(tab) {
+  document.getElementById('utab-platform').style.display = tab === 'platform' ? '' : 'none';
+  document.getElementById('utab-employer').style.display = tab === 'employer' ? '' : 'none';
+  const activeStyle   = 'color:var(--accent);border-bottom:2px solid var(--accent);margin-bottom:-2px';
+  const inactiveStyle = 'color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px';
+  document.getElementById('utab-btn-platform').style.cssText += tab === 'platform' ? activeStyle : inactiveStyle;
+  document.getElementById('utab-btn-employer').style.cssText += tab === 'employer' ? activeStyle : inactiveStyle;
+  if (tab === 'employer') loadEmpDropdowns();
+}
+
+function onUserRoleChange() {
+  const role = document.getElementById('new-role-ext').value;
+  const needsEmployer = ['RECRUITER','HIRING_MANAGER','INTERVIEWER'].includes(role);
+  document.getElementById('employer-id-group').style.display = needsEmployer ? '' : 'none';
+}
+
+const _roleLabels = {
+  PLATFORM_ADMIN:'Platform Admin', VERIFICATION_OPS:'Verification Ops', FINANCE_ADMIN:'Finance Admin',
+  SUPPORT_USER:'Support', EMPLOYER_ADMIN:'Employer Admin', RECRUITER:'Recruiter',
+  HIRING_MANAGER:'Hiring Mgr', INTERVIEWER:'Interviewer', CANDIDATE:'Candidate',
+};
+const _roleColors = {
+  PLATFORM_ADMIN:'var(--accent)', FINANCE_ADMIN:'var(--accent2)', VERIFICATION_OPS:'var(--yellow)',
+  SUPPORT_USER:'var(--muted)', EMPLOYER_ADMIN:'var(--green)', RECRUITER:'var(--green)',
+  HIRING_MANAGER:'var(--green)', INTERVIEWER:'var(--green)', CANDIDATE:'var(--muted)',
+};
+
+async function loadUsers() {
+  const roleFilter = document.getElementById('user-filter-role')?.value || '';
+  const qs = roleFilter ? `?role_extended=${encodeURIComponent(roleFilter)}` : '';
+  try {
+    const data = await api('GET', '/auth/users' + qs);
+    if (!data.users.length) {
+      document.getElementById('users-table').innerHTML = '<div class="empty-state">No users found.</div>';
+      return;
+    }
+    document.getElementById('users-table').innerHTML = `
+      <div style="overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th>ID</th><th>Name</th><th>Email</th><th>Role</th>
+          <th>Employer</th><th>Registered</th><th>Last Login</th><th></th>
+        </tr></thead>
+        <tbody>${data.users.map(u => {
+          const roleLabel = _roleLabels[u.role_extended] || u.role_extended || u.role;
+          const roleColor = _roleColors[u.role_extended] || 'var(--muted)';
+          const empBadge  = u.employer_id ? `<span style="font-size:10px;color:var(--muted)">#${u.employer_id}</span>` : '—';
+          const lastLogin = u.last_login_at ? new Date(u.last_login_at).toLocaleDateString('en-GB') : 'Never';
+          return `<tr>
+            <td style="color:var(--muted);font-family:var(--mono);font-size:12px">#${u.id}</td>
+            <td><strong>${_esc(u.name)}</strong></td>
+            <td style="color:var(--muted);font-size:12px">${_esc(u.email)}</td>
+            <td><span style="background:${roleColor}22;color:${roleColor};font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap">${roleLabel}</span></td>
+            <td>${empBadge}</td>
+            <td style="color:var(--muted);font-size:11px">${new Date(u.created_at).toLocaleDateString('en-GB')}</td>
+            <td style="color:var(--muted);font-size:11px">${lastLogin}</td>
+            <td>
+              <button class="btn-sm danger" style="padding:5px 10px;font-size:11px" onclick="deleteUserAdmin(${u.id},'${_esc(u.name)}')">Delete</button>
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>
+      <div style="padding:12px 16px;color:var(--muted);font-size:12px">${data.pagination?.total ?? data.users.length} user(s) total</div>`;
+  } catch (e) { toast('Failed to load users: ' + e.message, 'error'); }
 }
 
 async function addUser() {
-  const name=document.getElementById('new-name').value.trim(), email=document.getElementById('new-email').value.trim(),
-        password=document.getElementById('new-password').value, role=document.getElementById('new-role').value;
-  if (!name||!email||!password) { toast('Fill all fields.','error'); return; }
+  const name        = document.getElementById('new-name').value.trim();
+  const email       = document.getElementById('new-email').value.trim();
+  const phone       = document.getElementById('new-phone').value.trim();
+  const password    = document.getElementById('new-password').value;
+  const role_ext    = document.getElementById('new-role-ext').value;
+  const employer_id = document.getElementById('new-employer-id').value.trim() || null;
+
+  if (!name || !email || !password) { toast('Name, email and password are required.', 'error'); return; }
+
+  const needsEmp = ['RECRUITER','HIRING_MANAGER','INTERVIEWER'].includes(role_ext);
+  if (needsEmp && !employer_id) { toast('Employer ID is required for this role.', 'error'); return; }
+
   try {
-    await api('POST','/auth/admin-create',{name,email,password,role});
-    toast(`User ${name} registered!`);
-    ['new-name','new-email','new-password'].forEach(id=>document.getElementById(id).value='');
+    await api('POST', '/auth/admin-create', {
+      name, email, password,
+      phone: phone || undefined,
+      role_extended: role_ext,
+      employer_id:   employer_id ? parseInt(employer_id) : undefined,
+    });
+    toast(`User "${name}" created successfully.`, 'success');
+    ['new-name','new-email','new-phone','new-password','new-employer-id'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
     loadUsers();
-  } catch(e) { toast(e.message,'error'); }
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function createEmployerAccount() {
+  const company_name      = document.getElementById('emp-company-name').value.trim();
+  const website           = document.getElementById('emp-website').value.trim();
+  const industry_code     = document.getElementById('emp-industry').value;
+  const company_size_code = document.getElementById('emp-size').value;
+  const name              = document.getElementById('emp-name').value.trim();
+  const email             = document.getElementById('emp-email').value.trim();
+  const phone             = document.getElementById('emp-phone').value.trim();
+  const password          = document.getElementById('emp-password').value;
+
+  if (!company_name || !name || !email || !password) {
+    toast('Company name, admin name, email and password are required.', 'error'); return;
+  }
+
+  try {
+    const d = await api('POST', '/auth/admin-create-employer', {
+      company_name, name, email, password,
+      phone:             phone             || undefined,
+      website:           website           || undefined,
+      industry_code:     industry_code     || undefined,
+      company_size_code: company_size_code || undefined,
+    });
+    toast(`Employer "${company_name}" created. Employer ID: #${d.employer.employer_id}`, 'success');
+    ['emp-company-name','emp-website','emp-name','emp-email','emp-phone','emp-password'].forEach(id => {
+      const el = document.getElementById(id); if (el) el.value = '';
+    });
+    document.getElementById('emp-industry').value = '';
+    document.getElementById('emp-size').value = '';
+    loadUsers();
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function deleteUserAdmin(id, name) {
+  if (!confirm(`Delete user "${name}" (#${id})?\n\nThis will deactivate their account. They will not be able to log in.`)) return;
+  try {
+    const d = await api('DELETE', `/auth/users/${id}`);
+    toast(d.message || 'User deleted.', 'success');
+    loadUsers();
+  } catch (e) { toast(e.message, 'error'); }
 }
 
 // ── SUBJECTS ───────────────────────────────────────────────────────────────

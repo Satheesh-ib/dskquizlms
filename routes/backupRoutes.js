@@ -1,11 +1,11 @@
 const express = require('express');
 const router  = express.Router();
-const { backupExcel, backupSQL } = require('../controllers/backupController');
-const { verifyToken, isAdmin }   = require('../middleware/authMiddleware');
+const { backupExcel, backupSQL }            = require('../controllers/backupController');
+const { verifyToken, isAdmin, isSuperAdminGuard } = require('../middleware/authMiddleware');
 
-router.use(verifyToken, isAdmin); // all backup routes: admin only
+router.use(verifyToken, isAdmin);
 
 router.get('/excel', backupExcel);
-router.get('/sql',   backupSQL);
+router.get('/sql',   isSuperAdminGuard, backupSQL); // SQL backup: Super Admin only
 
 module.exports = router;

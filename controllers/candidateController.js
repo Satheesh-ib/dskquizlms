@@ -906,6 +906,21 @@ const upsertPreferences = async (req, res) => {
   }
 };
 
+// ── POST /api/candidates/me/linkedin-import ───────────────────────────────────
+const linkedinImport = async (req, res) => {
+  const { profile_url } = req.body;
+  if (!profile_url) return res.status(400).json({ error: 'profile_url is required.' });
+
+  try {
+    const { scrapeLinkedInProfile } = require('../services/linkedinScraper');
+    const data = await scrapeLinkedInProfile(profile_url);
+    res.json({ profile: data });
+  } catch (err) {
+    console.error('linkedinImport error:', err.message);
+    res.status(422).json({ error: err.message });
+  }
+};
+
 module.exports = {
   getMyProfile, updateMyProfile,
   addSkill, removeSkill,
@@ -915,4 +930,5 @@ module.exports = {
   searchCandidates, inviteToApply,
   listCertifications, addCertification, updateCertification, deleteCertification,
   getPreferences, upsertPreferences,
+  linkedinImport,
 };
